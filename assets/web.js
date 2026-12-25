@@ -138,3 +138,13 @@
   };
   addEventListener('scroll', mirar, { passive: true });
 })();
+
+// 3) Mochilas: los lemas cambian a medida que la foto sube por la pantalla.
+(() => {
+  const caja = document.getElementById('lemas'), fotos = [...caja.children];
+  const mirar = () => {
+    const r = caja.getBoundingClientRect(), p = (innerHeight - r.top) / (innerHeight + r.height);
+    fotos.forEach((f, i) => f.classList.toggle('ya', p > [0, .5, .66][i]));
+  };
+  addEventListener('scroll', mirar, { passive: true }); mirar();
+})();
