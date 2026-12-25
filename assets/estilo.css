@@ -125,3 +125,4 @@ footer nav{margin-left:0;width:100%}
 @media(max-aspect-ratio:4/5) and (min-width:761px){h1{font-size:12vw}.tomas::after{background:linear-gradient(180deg,rgba(0,0,0,.6),transparent 16%),linear-gradient(0deg,rgba(0,0,0,.92) 8%,rgba(0,0,0,.5) 36%,transparent 62%)}.mensaje p{font-size:1.3rem;max-width:30em}}
 @media(max-height:560px) and (min-width:761px){.portada{min-height:440px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}.escala{height:auto}.marco{position:relative}.tira{overflow-x:auto}}
+.hojas:target:focus-visible{outline:0}
