@@ -22,6 +22,31 @@
   }), { rootMargin: '-45% 0px -50% 0px' });
   enlaces.forEach(a => { const s = $(a.hash); if (s) ojo.observe(s); });
 
+  // ---------- En pantallas táctiles, cada botón se llena una vez al aparecer
+  if (!quieto && matchMedia('(hover: none)').matches) {
+    const v = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return; v.unobserve(e.target);
+      setTimeout(() => { e.target.classList.add('llena'); setTimeout(() => e.target.classList.remove('llena'), 1500); }, 900);
+    }), { threshold: 1 });
+    $$('main .boton').forEach(b => v.observe(b));
+  }
+
+  // ---------- Formulario de empleo
+  const ficha = $('#ficha');
+  if (ficha) {
+    $('#vuelta').value = location.origin + '/gracias';
+    const cv = $('#cv'), nota = $('#cvnota'), texto = nota.textContent, boton = $('#enviar');
+    cv.addEventListener('change', () => {
+      const f = cv.files[0], mal = f && (f.size > 5 * 1048576 || !/\.(pdf|docx?)$/i.test(f.name));
+      nota.classList.toggle('mal', !!mal);
+      nota.textContent = mal ? 'Ese archivo no vale: tiene que ser PDF o Word y pesar menos de 5 MB. Elige otro.' : f ? 'Adjunto: ' + f.name : texto;
+      if (mal) cv.value = '';
+    });
+    ficha.addEventListener('submit', () => { if (!cv.files.length) cv.disabled = true; boton.disabled = true; $('span', boton).textContent = 'Enviando…'; });
+    addEventListener('pageshow', () => { cv.disabled = false; boton.disabled = false; $('span', boton).textContent = 'Enviar mis datos'; });
+  }
+  if (!$('#tomas')) return; // lo que sigue es solo de la página de inicio
+
   // ---------- Servicios: se abre la foto señalada, enfocada o pulsada
   const hojas = $$('.hoja'); let espera;
   const abreHoja = h => hojas.forEach(x => { const si = x === h; x.classList.toggle('abierta', si); $('button', x).setAttribute('aria-expanded', si); });
