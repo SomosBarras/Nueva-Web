@@ -21,14 +21,12 @@ h3{font-size:clamp(1.75rem,3vw,2.5rem)}
 .barra nav{display:flex;gap:26px}.barra nav a{text-decoration:none;font-weight:550}.barra nav a:hover{text-decoration:underline;text-decoration-color:var(--rosa);text-decoration-thickness:3px;text-underline-offset:6px}
 .barra .boton{padding:11px 18px}
 
-.portada .ancho{display:grid;grid-template-columns:1.35fr 1fr;gap:24px 56px;align-items:end;padding:56px 0 40px}
-.portada p{font-size:1.2rem;line-height:1.5;margin-bottom:22px;max-width:30em}
-.plano{position:relative;background:var(--suelo);height:min(56vh,520px);min-height:380px;overflow:hidden}
-.plano canvas{position:absolute;inset:0;width:100%;height:100%}
-.mando{position:absolute;left:0;right:0;bottom:20px}
-.mando .ancho{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.plano .mando p{margin:0;max-width:none;background:#fff;padding:12px 16px;border-radius:6px;font-size:.95rem;line-height:1.3}
-.mando b{font-variant-numeric:tabular-nums;display:inline-block;min-width:1.6em;text-align:right}
+.portada{height:280vh;background:var(--suelo)}
+.fija{position:sticky;top:69px;height:calc(100vh - 69px);height:calc(100svh - 69px);min-height:520px;border-bottom:26px solid var(--tinta);overflow:hidden}
+.fija .ancho{display:grid;grid-template-columns:1.1fr 1fr;gap:32px;height:100%}
+.mensaje{align-self:center}
+.mensaje p{font-size:1.2rem;line-height:1.5;margin:26px 0 24px;max-width:28em}
+.cana{position:relative;min-height:0}.cana canvas{position:absolute;inset:0;width:100%;height:100%}
 
 .flujos .ancho{display:grid;grid-template-columns:1fr 1fr;gap:28px 56px;padding:104px 0 56px}
 .flujos p+p{margin-top:16px}.flujos p{max-width:36em;font-size:1.125rem}
@@ -64,9 +62,10 @@ footer span{margin-right:auto}
 
 @media(max-width:860px){
 .barra .ancho{gap:14px;height:62px}.barra nav a:not([href="#mochilas"]){display:none}
-.portada .ancho,.flujos .ancho,.servicios .ancho,.mochilas .ancho,.contacto .ancho{grid-template-columns:1fr}
-.portada .ancho{padding:36px 0 28px}.portada p{font-size:1.1rem}
-.plano{height:430px}.mando{bottom:14px}.mando .ancho{gap:8px}
+.flujos .ancho,.servicios .ancho,.mochilas .ancho,.contacto .ancho{grid-template-columns:1fr}
+.portada{height:240vh}.fija{top:63px;height:calc(100vh - 63px);height:calc(100svh - 63px);border-bottom-width:18px}
+.fija .ancho{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:10px}.mensaje{padding-top:26px}
+.mensaje p{font-size:1.0625rem;margin:14px 0 16px}
 .flujos .ancho{padding:72px 0 40px}.foto{height:300px}
 .servicios .ancho,.mochilas .ancho,.clientes .ancho,.contacto .ancho{padding:72px 0}
 .servicios h2{margin-bottom:24px}.servicios li{padding:26px 0;min-height:0}
@@ -74,4 +73,4 @@ footer span{margin-right:auto}
 .mochilas ul{grid-template-columns:1fr;gap:22px}
 footer span{width:100%}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.portada{height:auto}.fija{position:static}*{transition:none!important}}
