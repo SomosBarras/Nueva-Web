@@ -39,7 +39,7 @@
     caja(478, 128, 44, 732, 0, metal(478, 44)); caja(456, 834, 88, 26, 5, metal(456, 88));
     c.fillStyle = metal(438, 124); c.beginPath(); c.arc(500, 78, 62, 0, 7); c.fill();
     c.fillStyle = '#000'; c.beginPath(); c.arc(500, 78, 51, 0, 7); c.fill();
-    if (sello) c.drawImage(sello, 465, 78 - 35 * sello.height / sello.width, 70, 70 * sello.height / sello.width);
+    if (sello) c.drawImage(sello, 455, 78 - 45 * sello.height / sello.width, 90, 90 * sello.height / sello.width);
     caja(290, 178, 192, 34, 6, metalH(178, 34)); caja(462, 168, 22, 54, 5, metalH(168, 54));
     // Maneta: se inclina hacia delante para abrir.
     c.save(); c.translate(CX, 172); c.rotate(-.62 * abre);
@@ -97,10 +97,12 @@
       for (let i = 0; i < 26; i++) { const y = alto + 22 + azar(i + 30) * Math.max(0, espuma - 30); if (espuma < 34) break; c.beginPath(); c.arc(CX + (azar(i) * 2 - 1) * (rC - 14), y, 1.5 + azar(i + 60) * 3, 0, 7); c.fill(); }
     }
     // Vaso por delante: logo, brillos y borde
-    if (sello) { const w = 148, a = w * sello.height / sello.width; caja(CX - 94, 636 - a / 2 - 22, 188, a + 44, 8, '#000'); c.drawImage(sello, CX - w / 2, 636 - a / 2, w, a); }
+    // Franja negra alrededor del vaso con el logo en una línea
+    c.save(); vaso(); c.clip(); c.fillStyle = '#000'; c.fillRect(CX - RB, 602, RB * 2, 68); c.restore();
     c.save(); vaso(); c.clip(); c.fillStyle = 'rgba(255,255,255,.34)';
     c.beginPath(); c.moveTo(CX - RB + 20, BOCA); c.lineTo(CX - RB + 48, BOCA); c.lineTo(CX - RF + 34, FONDO - 26); c.lineTo(CX - RF + 16, FONDO - 26); c.fill();
     c.beginPath(); c.moveTo(CX + RB - 22, BOCA); c.lineTo(CX + RB - 14, BOCA); c.lineTo(CX + RF - 10, FONDO - 26); c.lineTo(CX + RF - 17, FONDO - 26); c.fill(); c.restore();
+    if (sello) { const w = 212, a = w * sello.height / sello.width; c.drawImage(sello, CX - w / 2, 636 - a / 2, w, a); }
     vaso(); c.strokeStyle = 'rgba(23,19,26,.5)'; c.lineWidth = 4; c.lineJoin = 'round'; c.stroke();
   }
   function bucle(ahora) {
