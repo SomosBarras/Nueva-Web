@@ -55,19 +55,21 @@ h3{font-size:clamp(1.75rem,3vw,2.5rem)}
 .clientes li{transition:color .15s}.clientes li:hover{color:#c8146a}
 
 .contacto{background:var(--suelo)}
-.contacto .ancho{display:grid;grid-template-columns:1.2fr 1fr;gap:32px 72px;padding:104px 0;align-items:end}
-.contacto p{font-size:1.125rem;margin-bottom:22px}.contacto .datos{margin:22px 0 0}
+.contacto{display:grid;grid-template-columns:1fr 1fr}
+.tirada{height:min(84vh,760px)}
+.contacto .texto{align-self:center;padding:56px clamp(28px,6vw,104px)}
+.contacto p{font-size:1.125rem;margin:22px 0}.contacto .datos{margin-bottom:0}
 footer .ancho{display:flex;flex-wrap:wrap;gap:12px 28px;padding:32px 0;align-items:center;font-size:.95rem;color:var(--gris)}
 footer span{margin-right:auto}
 
 @media(max-width:860px){
 .barra .ancho{gap:14px;height:62px}.barra nav a:not([href="#mochilas"]){display:none}
-.flujos .ancho,.servicios .ancho,.mochilas .ancho,.contacto .ancho{grid-template-columns:1fr}
+.flujos .ancho,.servicios .ancho,.mochilas .ancho,.contacto{grid-template-columns:1fr}
 .portada{height:240vh}.fija{top:63px;height:calc(100vh - 63px);height:calc(100svh - 63px);border-bottom-width:18px}
 .fija .ancho{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:10px}.mensaje{padding-top:26px}
 .mensaje p{font-size:1.0625rem;margin:14px 0 16px}
-.flujos .ancho{padding:72px 0 40px}.foto{height:300px}
-.servicios .ancho,.mochilas .ancho,.clientes .ancho,.contacto .ancho{padding:72px 0}
+.flujos .ancho{padding:72px 0 40px}.foto{height:300px}.tirada{height:auto;aspect-ratio:1.1}.contacto .texto{padding:52px 20px 64px}
+.servicios .ancho,.mochilas .ancho,.clientes .ancho{padding:72px 0}
 .servicios h2{margin-bottom:24px}.servicios li{padding:26px 0;min-height:0}
 .servicios li img{display:block;height:230px;margin-top:18px;border-radius:6px}.visor{display:none}
 .mochilas ul{grid-template-columns:1fr;gap:22px}
