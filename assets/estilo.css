@@ -15,9 +15,10 @@ h3{font-size:clamp(1.75rem,3vw,2.5rem)}
 .boton:hover{background:var(--rosa);color:var(--tinta)}
 .boton.rosa{background:var(--rosa);color:var(--tinta)}.boton.rosa:hover{background:var(--tinta);color:#fff}
 
-.barra{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--linea)}
+.barra{position:sticky;top:0;z-index:10;background:#000;color:#fff;border-bottom:1px solid #000}
+.barra :focus-visible,footer :focus-visible{outline-color:#fff}.barra .boton:hover{background:#fff;color:#000}
 .barra .ancho{display:flex;align-items:center;gap:28px;height:68px}
-.barra .logo{margin-right:auto;height:46px}.barra .logo img{width:auto;height:46px}
+.barra .logo{margin-right:auto;height:38px}.barra .logo img{width:auto;height:38px}
 .barra nav{display:flex;gap:26px}.barra nav a{text-decoration:none;font-weight:550}.barra nav a:hover{text-decoration:underline;text-decoration-color:var(--rosa);text-decoration-thickness:3px;text-underline-offset:6px}
 .barra .boton{padding:11px 18px}
 
@@ -65,7 +66,7 @@ h3{font-size:clamp(1.75rem,3vw,2.5rem)}
 .tirada{height:min(84vh,760px)}
 .contacto .texto,.equipo .texto{align-self:center;padding:56px clamp(28px,6vw,104px)}
 .contacto p{font-size:1.125rem;margin:22px 0}.contacto .datos{margin-bottom:0}
-footer .ancho{display:flex;flex-wrap:wrap;gap:12px 28px;padding:32px 0;align-items:center;font-size:.95rem;color:var(--gris)}
+footer{background:#000}footer img{width:auto;height:64px;margin-right:20px}footer .ancho{display:flex;flex-wrap:wrap;gap:12px 28px;padding:44px 0;align-items:center;font-size:.95rem;color:#c9c5cd}
 footer span{margin-right:auto}
 
 @media(max-width:860px){
@@ -79,6 +80,6 @@ footer span{margin-right:auto}
 .servicios h2{margin-bottom:24px}.servicios li{padding:26px 0;min-height:0}
 .servicios li img{display:block;height:230px;margin-top:18px;border-radius:6px}.visor{display:none}
 .mochilas .ancho{gap:36px}.mochilas ul{grid-template-columns:1fr;gap:34px}
-footer span{width:100%}
+footer img{margin:0 100% 6px 0}footer span{width:100%}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.portada{height:auto}.fija{position:static}*{transition:none!important}}

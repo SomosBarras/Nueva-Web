@@ -13,11 +13,7 @@
   const burbujas = Array.from({ length: 46 }, (_, i) => ({ x: azar(i) * 1.8 - .9, d: azar(i + 99), v: .1 + azar(i + 50) * .16, r: 1.6 + azar(i + 7) * 3 }));
 
   const logo = new Image(); let sello = null;
-  logo.onload = () => {
-    sello = document.createElement('canvas'); sello.width = logo.width; sello.height = logo.height;
-    const s = sello.getContext('2d'); s.drawImage(logo, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = TINTA; s.fillRect(0, 0, sello.width, sello.height);
-    pintar();
-  };
+  logo.onload = () => { sello = logo; pintar(); };
   logo.src = document.querySelector('.logo img').src;
 
   function medir() {
@@ -42,7 +38,7 @@
   function grifo(abre) {
     caja(478, 128, 44, 732, 0, metal(478, 44)); caja(456, 834, 88, 26, 5, metal(456, 88));
     c.fillStyle = metal(438, 124); c.beginPath(); c.arc(500, 78, 62, 0, 7); c.fill();
-    c.fillStyle = '#fff'; c.beginPath(); c.arc(500, 78, 51, 0, 7); c.fill();
+    c.fillStyle = '#000'; c.beginPath(); c.arc(500, 78, 51, 0, 7); c.fill();
     if (sello) c.drawImage(sello, 465, 78 - 35 * sello.height / sello.width, 70, 70 * sello.height / sello.width);
     caja(290, 178, 192, 34, 6, metalH(178, 34)); caja(462, 168, 22, 54, 5, metalH(168, 54));
     // Maneta: se inclina hacia delante para abrir.
@@ -101,7 +97,7 @@
       for (let i = 0; i < 26; i++) { const y = alto + 22 + azar(i + 30) * Math.max(0, espuma - 30); if (espuma < 34) break; c.beginPath(); c.arc(CX + (azar(i) * 2 - 1) * (rC - 14), y, 1.5 + azar(i + 60) * 3, 0, 7); c.fill(); }
     }
     // Vaso por delante: logo, brillos y borde
-    if (sello) { const w = 172, a = w * sello.height / sello.width; c.globalAlpha = .92; c.drawImage(sello, CX - w / 2, 636 - a / 2, w, a); c.globalAlpha = 1; }
+    if (sello) { const w = 148, a = w * sello.height / sello.width; caja(CX - 94, 636 - a / 2 - 22, 188, a + 44, 8, '#000'); c.drawImage(sello, CX - w / 2, 636 - a / 2, w, a); }
     c.save(); vaso(); c.clip(); c.fillStyle = 'rgba(255,255,255,.34)';
     c.beginPath(); c.moveTo(CX - RB + 20, BOCA); c.lineTo(CX - RB + 48, BOCA); c.lineTo(CX - RF + 34, FONDO - 26); c.lineTo(CX - RF + 16, FONDO - 26); c.fill();
     c.beginPath(); c.moveTo(CX + RB - 22, BOCA); c.lineTo(CX + RB - 14, BOCA); c.lineTo(CX + RF - 10, FONDO - 26); c.lineTo(CX + RF - 17, FONDO - 26); c.fill(); c.restore();
