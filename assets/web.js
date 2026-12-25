@@ -1,10 +1,9 @@
-// Somos Barras · movimiento e interacción.
+// Somos Barras · movimiento e interacción, sin librerías.
 // Todo el contenido se ve aunque este archivo falle: aquí solo se añade movimiento.
 (() => {
   const $ = (s, c = document) => c.querySelector(s), $$ = (s, c = document) => [...c.querySelectorAll(s)];
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const movil = matchMedia('(max-width: 860px)').matches;
-  const raiz = document.documentElement;
+  const movil = matchMedia('(max-width: 760px)');
 
   // ---------- Menú del móvil
   const abre = $('#abre'), menu = $('#menu');
@@ -15,105 +14,84 @@
   abre.addEventListener('click', () => ponMenu(menu.hidden));
   menu.addEventListener('click', e => { if (e.target.closest('a')) ponMenu(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { ponMenu(false); abre.focus(); } });
-  matchMedia('(min-width: 861px)').addEventListener('change', e => { if (e.matches) ponMenu(false); });
 
-  // ---------- Servicios: acordeón; en escritorio cambia además la foto grande
-  const filas = $$('.servicio'), fotos = $$('.escena img');
-  const activa = i => filas.forEach((f, k) => {
-    const si = k === i; f.classList.toggle('activo', si); $('button', f).setAttribute('aria-expanded', si);
-    if (i >= 0) fotos[k].classList.toggle('ver', si);
-  });
-  filas.forEach((f, i) => $('button', f).addEventListener('click', () => {
-    const cerrar = movil && f.classList.contains('activo'); activa(cerrar ? -1 : i);
-    if (window.ScrollTrigger) setTimeout(() => ScrollTrigger.refresh(), 520);
-  }));
-
-  // ---------- Cabecera
-  const cab = $('#cab');
-  const alBajar = () => cab.classList.toggle('baja', scrollY > 60);
-  addEventListener('scroll', alBajar, { passive: true }); alBajar();
+  // ---------- Sección actual en la cabecera
   const enlaces = $$('.cab nav a[href^="#"]:not(.boton)');
   const ojo = new IntersectionObserver(es => es.forEach(e => {
     const a = enlaces.find(x => x.hash === '#' + e.target.id); if (a) a.classList.toggle('aqui', e.isIntersecting);
   }), { rootMargin: '-45% 0px -50% 0px' });
   enlaces.forEach(a => { const s = $(a.hash); if (s) ojo.observe(s); });
 
-  // ---------- La caña: secuencia de imágenes que avanza con el scroll
-  const TOTAL = 48, lienzo = $('#cana'), c = lienzo.getContext('2d'), carpeta = movil ? 'assets/cana/m/' : 'assets/cana/';
-  const cuadros = []; let puesto = -1, pedido = 0;
-  const ruta = i => carpeta + String(i).padStart(2, '0') + '.webp';
-  function pinta(i) {
-    pedido = i;
-    // Si ese cuadro aún no ha llegado, se usa el más cercano ya cargado.
-    for (let d = 0; d < TOTAL; d++) for (const k of [i - d, i + d]) if (cuadros[k]) {
-      if (k !== puesto) { c.drawImage(cuadros[k], 0, 0, lienzo.width, lienzo.height); puesto = k; }
-      return;
-    }
-  }
-  function carga(orden) {
-    let n = 0;
-    const sigue = () => {
-      if (n >= orden.length) return;
-      const i = orden[n++], im = new Image(); im.src = ruta(i);
-      im.decode().then(() => { cuadros[i] = im; if (Math.abs(i - pedido) <= Math.abs(puesto - pedido) || puesto < 0) pinta(pedido); }).catch(() => {}).finally(sigue);
+  // ---------- Servicios: se abre la foto señalada, enfocada o pulsada
+  const hojas = $$('.hoja'); let espera;
+  const abreHoja = h => hojas.forEach(x => { const si = x === h; x.classList.toggle('abierta', si); $('button', x).setAttribute('aria-expanded', si); });
+  hojas.forEach(h => {
+    h.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !movil.matches) { clearTimeout(espera); espera = setTimeout(() => abreHoja(h), 90); } });
+    h.addEventListener('pointerleave', () => clearTimeout(espera));
+    $('button', h).addEventListener('click', () => abreHoja(h));
+    $('button', h).addEventListener('focus', () => abreHoja(h));
+  });
+  const enMovil = () => hojas.forEach((h, i) => { const b = $('button', h); if (movil.matches) { b.tabIndex = -1; b.setAttribute('aria-expanded', true); } else { b.tabIndex = 0; b.setAttribute('aria-expanded', h.classList.contains('abierta')); } });
+  movil.addEventListener('change', () => { ponMenu(false); enMovil(); }); enMovil();
+
+  // ---------- Portada: cada foto sube y llena la pantalla, como un vaso
+  const tomas = $('#tomas'), T = $$('.toma', tomas), pausa = $('#pausa');
+  if (!quieto) {
+    let n = 0, reloj, parado = false, visible = true;
+    const lista = t => { // la foto se pide solo cuando va a hacer falta
+      const s = $('source', t), i = $('img', t);
+      if (s.dataset.srcset) { s.srcset = s.dataset.srcset; delete s.dataset.srcset; }
+      if (i.dataset.src) { i.src = i.dataset.src; delete i.dataset.src; }
+      return i.decode();
     };
-    for (let k = 0; k < 4; k++) sigue();
+    const sigue = () => { clearTimeout(reloj); if (!parado && visible && !document.hidden) reloj = setTimeout(cambia, 4200); };
+    const cambia = async () => {
+      const antes = T[n], k = (n + 1) % T.length, ahora = T[k];
+      try { await lista(ahora); } catch { return sigue(); }
+      if (parado || !visible) return;
+      T.forEach(t => t.classList.remove('sale')); antes.classList.remove('ve', 'entra'); antes.classList.add('sale');
+      ahora.classList.add('ve', 'entra', 'zoom'); n = k;
+      setTimeout(() => { antes.classList.remove('sale', 'zoom'); sigue(); }, 1200);
+    };
+    T[0].classList.add('zoom'); pausa.hidden = false;
+    addEventListener('load', () => { sigue(); setTimeout(() => lista(T[1]).catch(() => {}), 800); });
+    const estado = () => { tomas.classList.toggle('quieta', parado); sigue(); };
+    pausa.addEventListener('click', () => { parado = !parado; pausa.setAttribute('aria-label', parado ? 'Reanudar las fotos' : 'Pausar las fotos'); estado(); });
+    document.addEventListener('visibilitychange', sigue);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; sigue(); }, { threshold: .15 }).observe(tomas);
+
+    // Titulares: entran por líneas la primera vez que se ven
+    const lee = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visto'); lee.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
+    $$('h2').forEach(h => { if ($('.l', h)) { h.dataset.l = ''; lee.observe(h); } });
   }
-  if (movil) { lienzo.width = 560; lienzo.height = 700; }
-  if (quieto) { $('#poster').src = ruta(TOTAL - 1); lienzo.remove(); }
-  else {
-    // Primero uno de cada cuatro (ya se puede bajar) y después el resto.
-    const paso = movil ? 2 : 1, todos = Array.from({ length: TOTAL }, (_, i) => i).filter(i => i % paso === 0 || i === TOTAL - 1);
-    const antes = todos.filter((_, k) => k % 4 === 0), orden = antes.concat(todos.filter(i => !antes.includes(i)));
-    const ya = () => carga(orden);
-    document.readyState === 'complete' ? ya() : addEventListener('load', ya);
-  }
 
-  // ---------- Movimiento
-  if (!window.gsap || !window.ScrollTrigger || quieto) { raiz.classList.remove('js'); window.SB = 1; return; }
-  gsap.registerPlugin(ScrollTrigger);
-  ScrollTrigger.config({ ignoreMobileResize: true });
-  window.SB = 1;
-  const suave = 'power3.out';
-
-  // Entrada de la portada
-  gsap.timeline({ defaults: { ease: suave } })
-    .from('.grifo', { opacity: 0, duration: .8 }, 0)
-    .from('.grifo', { y: 36, duration: .9, clearProps: movil ? '' : 'y' }, 0)
-    .from('h1 .l>span', { yPercent: 105, duration: .8, stagger: .09 }, .1)
-    .from('.sub p, .acciones > *', { opacity: 0, y: 18, duration: .6, stagger: .08 }, .35)
-    .from('.cab > *', { opacity: 0, duration: .5 }, .2);
-
-  // Portada: se abre el grifo, se llena, se cierra y deja paso a la barra real
-  const estado = { f: 0 };
-  gsap.timeline({ scrollTrigger: { trigger: '.portada', start: 'top top', end: 'bottom bottom', scrub: .35 } })
-    .to(estado, { f: TOTAL - 1, ease: 'none', duration: 1, onUpdate: () => pinta(Math.round(estado.f)) }, 0)
-    .fromTo('.grifo', { scale: 1 }, { scale: movil ? 1 : 1.1, ease: 'none', duration: 1 }, 0);
-
-  // La fotografía real empieza como una ventana y crece hasta llenar la pantalla
-  gsap.timeline({ scrollTrigger: { trigger: '.escala', start: 'top 85%', end: 'bottom bottom', scrub: .3 } })
-    .fromTo('.ventana', { clipPath: movil ? 'inset(16% 14% 16% 14%)' : 'inset(20% 29% 20% 29%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'power1.inOut', duration: 1 }, 0)
-    .fromTo('.ventana img', { scale: 1.22 }, { scale: 1, ease: 'none', duration: 1.3 }, 0);
-  gsap.from('.frase .l>span', { yPercent: 110, duration: .7, stagger: .1, ease: suave, scrollTrigger: { trigger: '.escala', start: movil ? 'top 20%' : 'top top' } });
-  gsap.from('.frase .l', { scaleX: 0, transformOrigin: '0 0', duration: .6, stagger: .1, ease: suave, scrollTrigger: { trigger: '.escala', start: movil ? 'top 20%' : 'top top' } });
-
-  // Titulares por líneas y textos que los acompañan
-  $$('[data-lineas]').forEach(t => gsap.from($$('.l>span', t), { yPercent: 105, duration: .75, stagger: .09, ease: suave, scrollTrigger: { trigger: t, start: 'top 84%' } }));
-  $$('[data-sube]').forEach(t => gsap.from(t, { opacity: 0, y: 22, duration: .65, ease: suave, scrollTrigger: { trigger: t, start: 'top 88%' } }));
-  gsap.from('.servicio', { opacity: 0, y: 24, duration: .6, stagger: .08, ease: suave, clearProps: 'all', scrollTrigger: { trigger: '.servicios', start: 'top 82%' } });
-  gsap.from('.vias>a', { opacity: 0, y: 20, duration: .6, stagger: .08, ease: suave, clearProps: 'all', scrollTrigger: { trigger: '.vias', start: 'top 86%' } });
-
-  // Fotos: un zoom muy leve mientras cruzan la pantalla
-  $$('.ventajas figure img, .casos figure img, .grande img, .cierre figure img').forEach(f =>
-    gsap.fromTo(f, { scale: 1.09 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: f.parentNode, start: 'top bottom', end: 'center center', scrub: true } }));
-
-  // Mochilas: la mochila cruza la escena hacia el público mientras el titular se aparta
-  gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '.pista', start: 'top 70%', end: 'bottom bottom', scrub: .4 } })
-    .fromTo('.pieza', { x: movil ? '30vw' : '30vw', y: '14vh', rotation: 8 }, { x: movil ? '1vw' : '2vw', y: 0, rotation: -3, duration: 1 }, 0)
-    .fromTo('.gigante .a', { xPercent: movil ? -8 : -14 }, { xPercent: 0, duration: .7 }, 0)
-    .fromTo('.gigante .b', { xPercent: movil ? 14 : 16 }, { xPercent: 0, duration: .7 }, 0);
-  gsap.from('.lado > *', { opacity: 0, y: 22, duration: .6, stagger: .09, ease: suave, scrollTrigger: { trigger: '.pista', start: 'top 25%' } });
-  gsap.from('.c3 h3', { xPercent: -7, ease: 'none', scrollTrigger: { trigger: '.c3', start: 'top bottom', end: 'top 35%', scrub: true } });
-
-  addEventListener('load', () => ScrollTrigger.refresh());
+  // ---------- Movimiento ligado al scroll: un solo bucle, y solo mientras hace falta
+  const cab = $('#cab'), escala = $('#escala'), ventana = $('.ventana'), foto = $('.ventana img'), tira = $('#tira'), fila = $('#tira ul'), caja = $('#producto'), pieza = $('#producto img');
+  let m = {}, a = 0, b = 0, d = 0, vivo = false;
+  const mide = () => {
+    const y = scrollY, r = escala.getBoundingClientRect(), t = tira.getBoundingClientRect(), p = caja.getBoundingClientRect();
+    m = { alto: innerHeight, e0: r.top + y, eh: r.height, p0: p.top + y, ph: p.height, t0: t.top + y, th: t.height, sobra: Math.max(0, fila.scrollWidth - innerWidth + 24), chico: movil.matches };
+    if (m.chico) fila.style.transform = '';
+  };
+  const tope = v => Math.min(1, Math.max(0, v));
+  const paso = () => {
+    const y = scrollY; cab.classList.toggle('baja', y > 40);
+    if (quieto) { vivo = false; return; }
+    const oa = tope((y + m.alto * .75 - m.e0) / (m.eh - m.alto * .32)), ob = tope((y + m.alto - m.t0) / (m.alto + m.th)), od = tope((y + m.alto - m.p0) / (m.alto + m.ph));
+    a += (oa - a) * .2; b += (ob - b) * .16; d += (od - d) * .14;
+    if (Math.abs(oa - a) < .0006) a = oa; if (Math.abs(ob - b) < .0004) b = ob; if (Math.abs(od - d) < .0006) d = od;
+    const q = 1 - a, v = m.chico ? 10 : 14, h = m.chico ? 5 : 22;
+    ventana.style.clipPath = `inset(${(q * v).toFixed(2)}% ${(q * h).toFixed(2)}%)`;
+    foto.style.transform = `scale(${(1 + q * .16).toFixed(4)})`;
+    // La mochila entra ladeada desde la derecha y se endereza al llegar al centro
+    const f = 1 - tope(d * 2.1), g = Math.max(0, d - .5);
+    pieza.style.transform = `translate3d(${(f * f * (m.chico ? 30 : 46)).toFixed(2)}%,${(-g * 7).toFixed(2)}%,0) rotate(${(f * 15 - g * 9).toFixed(2)}deg)`;
+    if (!m.chico) fila.style.transform = `translate3d(${(-m.sobra * b).toFixed(1)}px,0,0)`;
+    if (a !== oa || b !== ob || d !== od) requestAnimationFrame(paso); else vivo = false;
+  };
+  const mueve = () => { if (!vivo) { vivo = true; requestAnimationFrame(paso); } };
+  new ResizeObserver(() => { mide(); mueve(); }).observe(document.body);
+  addEventListener('resize', () => { mide(); mueve(); });
+  addEventListener('scroll', mueve, { passive: true });
+  mide(); mueve();
 })();
