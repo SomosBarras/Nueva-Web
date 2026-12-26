@@ -179,7 +179,7 @@ form{padding:clamp(92px,12vh,124px) var(--margen) 72px clamp(24px,5vw,80px);disp
 @media(max-width:900px){.empleo{grid-template-columns:1fr}.foto{position:relative;height:min(74vh,150vw)}.foto img{object-position:50% 20%}form{padding:36px 20px 64px;max-width:none}.dos{grid-template-columns:1fr}form .boton{width:100%;justify-content:space-between}.opciones span{padding:12px 15px}.datos-legales div{grid-template-columns:1fr}}
 .boton[disabled]{opacity:.7;cursor:wait}
 
-.hoja picture,.producto picture,.equipo picture,.foto picture,.tira picture,.funciona picture,.lemas picture{display:contents}
+.hoja picture,.producto picture,.equipo picture,.foto picture,.tira picture,.funciona picture,.lemas picture,.giro picture{display:contents}
 
 .texto .acciones{margin-top:0}
 /* Página de mochilas de cerveza */
@@ -191,3 +191,8 @@ form{padding:clamp(92px,12vh,124px) var(--margen) 72px clamp(24px,5vw,80px);disp
 .lemas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:var(--hueco)}.lemas img{width:100%;aspect-ratio:3/4;object-fit:cover}
 .dudas{background:#fff;padding:var(--hueco) 0}.dudas .ancho{display:grid;grid-template-columns:5fr 7fr;gap:36px clamp(32px,5vw,80px)}.dudas dl div{padding:24px 0;border-top:2px solid #000}.dudas dl div:last-child{padding-bottom:0}.dudas dd{max-width:36em}.dudas a{text-underline-offset:4px;text-decoration-color:var(--rosa);text-decoration-thickness:2px}
 @media(max-width:760px){.pm h1{font-size:clamp(2.2rem,13.8vw,5rem)}.pm .toma img{object-position:50% 0}.funciona ol,.dudas .ancho{grid-template-columns:1fr}.funciona ol{gap:44px}.lleva .producto{order:0;margin-top:28px}.lemas{display:flex;gap:10px;width:100%;padding:0 20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:20px;scrollbar-width:none}.lemas::-webkit-scrollbar{display:none}.lemas li{flex:0 0 72vw;scroll-snap-align:start}}
+/* Vistas de la mochila: se cambia arrastrando o con los botones */
+.giro{width:100%;max-width:min(560px,62vh);justify-self:center}.vistas{display:grid;touch-action:pan-y;user-select:none;-webkit-user-select:none}.js .vistas{cursor:grab}.js .vistas:active{cursor:grabbing}
+.vista{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .28s,visibility 0s .28s}.vista.ve{opacity:1;visibility:visible;transition:opacity .28s}.vista img{width:100%}
+.mandos{display:none;justify-content:center;gap:4px;margin-top:22px}.js .mandos{display:flex}.mandos button{padding:12px 14px;font-weight:720;font-size:1rem;line-height:1.2;white-space:nowrap;border-bottom:3px solid #3a3a3a;transition:border-color .2s,color .2s}.mandos button[aria-pressed=true]{color:var(--rosa);border-color:var(--rosa)}
+@media(max-width:760px){.giro{max-width:420px;margin-top:20px}.mandos{gap:0;justify-content:space-between}.mandos button{padding:12px clamp(2px,1.8vw,12px);font-size:clamp(.86rem,4vw,1rem);flex:auto}}
