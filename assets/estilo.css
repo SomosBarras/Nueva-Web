@@ -191,3 +191,6 @@ form{padding:clamp(92px,12vh,124px) var(--margen) 72px clamp(24px,5vw,80px);disp
 .lemas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:var(--hueco)}.lemas img{width:100%;aspect-ratio:3/4;object-fit:cover}
 .dudas{background:#fff;padding:var(--hueco) 0}.dudas .ancho{display:grid;grid-template-columns:5fr 7fr;gap:36px clamp(32px,5vw,80px)}.dudas dl div{padding:24px 0;border-top:2px solid #000}.dudas dl div:last-child{padding-bottom:0}.dudas dd{max-width:36em}.dudas a{text-underline-offset:4px;text-decoration-color:var(--rosa);text-decoration-thickness:2px}
 @media(max-width:760px){.pm h1{font-size:clamp(2.2rem,13.8vw,5rem)}.pm .toma img{object-position:50% 0}.funciona ol,.dudas .ancho{grid-template-columns:1fr}.funciona ol{gap:44px}.lleva .producto{order:0;margin-top:28px}.lemas{display:flex;gap:10px;width:100%;padding:0 20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:20px;scrollbar-width:none}.lemas::-webkit-scrollbar{display:none}.lemas li{flex:0 0 72vw;scroll-snap-align:start}}
+/* Mochila como espacio publicitario: foto a la izquierda, texto a la derecha */
+.anuncio{grid-template-columns:5fr 7fr;margin-top:var(--hueco)}.anuncio .texto p{margin-top:clamp(18px,2vw,28px);max-width:34em}
+@media(max-width:760px){.anuncio{grid-template-columns:1fr}.lleva .anuncio .producto{order:1}}
