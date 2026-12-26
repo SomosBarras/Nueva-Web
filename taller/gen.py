@@ -61,7 +61,7 @@ h=f'''<!doctype html>
 <p>Mochilas dispensadoras de cerveza que descargan la barra en hora punta. El público bebe sin hacer cola ni perderse el concierto.</p><div class="acciones"><a class="boton" href="{WM}">Pedir información{FL}</a><a class="enlace" href="/mochilas-de-cerveza">Cómo funcionan las mochilas</a></div></div>
 <div class="producto" id="producto">{im('producto','Mochila dispensadora de cerveza rosa con el lema La barra está lejos, yo no',LZ,'(max-width:760px) 64vw, 40vw',560)}</div></div>
 <div class="tira" id="tira"><ul aria-label="Fotos de las mochilas en festivales">{tira}</ul></div>
-<dl class="ancho datos"><div><dt>Llegan donde no llega la barra</dt><dd>El mochilero sirve dentro de la pista, entre el público.</dd></div><div><dt>11&nbsp;litros, servidos a 4 o 5&nbsp;°C</dt><dd>Cada mochila lleva su tanqueta fría y sus vasos.</dd></div><div><dt>Recarga en uno o dos minutos</dt><dd>El equipo de base se coordina con tu responsable de hostelería.</dd></div></dl></section>
+<dl class="ancho datos"><div><dt>Llegan donde no llega la barra</dt><dd>El mochilero sirve dentro de la pista, entre el público.</dd></div><div><dt>11&nbsp;litros, servidos a 4 o 5&nbsp;°C</dt><dd>Cada mochila lleva su tanqueta fría y sus vasos.</dd></div><div><dt>Recarga en dos minutos</dt><dd>El equipo de base se coordina con tu responsable de hostelería.</dd></div></dl></section>
 <section class="eventos" id="eventos"><div class="ancho"><h2>Festivales y conciertos en los que hemos trabajado</h2><ul translate="no">{''.join(f'<li>{n}</li>' for n in nom)}</ul></div></section>
 <section class="equipo" id="equipo"><figure>{im('equipo','El equipo de Somos Barras reunido, de espaldas, repasando la planificación antes de un evento',LZ,'(max-width:760px) 100vw, 60vw',900)}</figure>
 <div class="caja"><h2>{L('El equipo detrás')}{L('de cada barra')}</h2><p>Las personas que montan, dirigen y desmontan, conectadas por radio durante todo el evento.</p><a class="boton" href="/empleo">Únete al staff{FL}</a></div></section>
@@ -134,7 +134,7 @@ legal('politica-de-cookies.html','Política de cookies','Esta web no usa cookies
 # Página de mochilas: solo datos que ya están en la portada. Sin precios ni zonas
 pasos=[('t1','50% 50%','Un compañero de base prepara la mochila de un mochilero bajo la carpa','Sale preparada','Nuestros técnicos dejan cada mochila con su tanqueta fría y sus vasos.'),
 ('t9','50% 100%','Mochilero de Somos Mochilas atendiendo a un cliente entre el público de un festival, al atardecer','Sirve entre el público','El mochilero entra en la pista y tira la cerveza allí mismo. Nadie hace cola ni se pierde el concierto.'),
-('t6','50% 100%','Tanqueta de cerveza preparada para recargar una mochila','Recarga y vuelve','La recarga dura uno o dos minutos. Nuestros técnicos se coordinan con tu responsable de hostelería.')]
+('t6','50% 100%','Tanqueta de cerveza preparada para recargar una mochila','Recarga y vuelve','La recarga dura dos minutos. Nuestros técnicos se coordinan con tu responsable de hostelería.')]
 dudas=[('¿El alquiler incluye personal?','Incluye a nuestros técnicos, que preparan y recargan las mochilas durante el evento. Los mochileros que sirven en la pista no están incluidos.'),
 ('¿Sustituyen a la barra?','No. La descargan en hora punta y llegan donde ella no llega. Si también necesitas la barra, <a href="/#servicios">la diseñamos y la gestionamos</a>.'),
 ('¿Cuántas mochilas necesita mi evento?','Depende del aforo, del recinto y de los horarios. Cuéntanos cómo es tu evento y te hacemos una propuesta.'),
