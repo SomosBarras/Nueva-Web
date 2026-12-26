@@ -64,8 +64,8 @@
   if (!quieto) {
     let n = 0, reloj, parado = false, visible = true;
     const lista = t => { // la foto se pide solo cuando va a hacer falta
-      const s = $('source', t), i = $('img', t);
-      if (s.dataset.srcset) { s.srcset = s.dataset.srcset; delete s.dataset.srcset; }
+      const i = $('img', t);
+      $$('source', t).forEach(s => { if (s.dataset.srcset) { s.srcset = s.dataset.srcset; delete s.dataset.srcset; } });
       if (i.dataset.src) { i.src = i.dataset.src; delete i.dataset.src; }
       return i.decode();
     };
@@ -113,7 +113,7 @@
   // ---------- Fotos de mochilas: pasan solas con el scroll; al pulsar una se abre en grande
   const tira = $('#tira'), fila = $('#tira ul'), fotos = $$('button', tira), visor = $('#visor');
   let cual = 0;
-  const muestra = i => { cual = (i + fotos.length) % fotos.length; const f = $('#vfoto'); f.src = $('img', fotos[cual]).src; f.alt = fotos[cual].getAttribute('aria-label').replace('Ampliar: ', ''); $('#vcuenta').textContent = (cual + 1) + ' de ' + fotos.length; };
+  const muestra = i => { cual = (i + fotos.length) % fotos.length; const f = $('#vfoto'); const t = $('img', fotos[cual]); f.src = (t.currentSrc || t.src).replace('-m.', '.').replace(/\?.*/, ''); f.alt = fotos[cual].getAttribute('aria-label').replace('Ampliar: ', ''); $('#vcuenta').textContent = (cual + 1) + ' de ' + fotos.length; };
   fotos.forEach((b, i) => b.addEventListener('click', () => { muestra(i); visor.showModal(); document.body.style.overflow = 'hidden'; }));
   $('.vcierra').addEventListener('click', () => visor.close()); $('.vantes').addEventListener('click', () => muestra(cual - 1)); $('.vsigue').addEventListener('click', () => muestra(cual + 1));
   visor.addEventListener('click', e => { if (e.target === visor) visor.close(); });
