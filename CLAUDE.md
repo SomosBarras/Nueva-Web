@@ -24,6 +24,7 @@ Web de empresa de Somos Barras (somosbarras.com): gestión de barras y mochilas 
 - Portada de 4 fotos. Fotos de mochilas pasando con el scroll, sin flechas. Mochila grande de frente, sin girar (hay otras vistas en `taller/mochila-vistas`).
 - Festivales sobre fondo blanco, con nombres que se encienden en rosa por grupos.
 - «Únete al staff» llega por FormSubmit a hola@somosbarras.com, no a WhatsApp. No se pide el DNI.
+- Página `/mochilas-de-cerveza`: solo datos que ya estén en la portada, sin precios ni zonas.
 - No publicar consumos ni datos reales de festivales. Sin precios en la web.
 - Para más adelante: cifras, proceso, cobertura, formulario de presupuesto y caso real.
 
