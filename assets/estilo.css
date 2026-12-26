@@ -83,11 +83,11 @@ h1{font-size:clamp(3.5rem,min(8.6vw,17vh),8.6rem);line-height:.9}
 .mochilas h2{font-size:clamp(3.4rem,11vw,10.5rem);line-height:.86;letter-spacing:-.03em;color:var(--rosa)}
 .texto p{font-size:clamp(1.125rem,1.5vw,1.4rem);line-height:1.42;max-width:29em;margin:clamp(22px,2.4vw,34px) 0 26px}
 .producto{justify-self:center}.producto img{height:min(74vh,680px);width:auto;will-change:transform}
-.pista{margin-top:clamp(36px,4.4vw,64px)}.tira{overflow-x:auto;scrollbar-width:none}.tira::-webkit-scrollbar{display:none}
-.tira.sola{position:sticky;top:calc(50vh - min(33vh,320px) + 20px);overflow:visible}.sola ul{will-change:transform}
+.tira{margin-top:clamp(36px,4.4vw,64px);overflow-x:auto;scrollbar-width:none}.tira::-webkit-scrollbar{display:none}
+.tira.sola{overflow:visible}.sola ul{will-change:transform}
 .tira ul{display:flex;gap:12px;width:max-content;padding:0 var(--margen)}
 .tira button{display:block;overflow:hidden;cursor:zoom-in}.tira button:focus-visible{outline-offset:-4px}
-.tira img{height:min(66vh,640px);width:auto;max-width:none;object-fit:cover}
+.tira img{height:clamp(300px,50vh,500px);width:auto;max-width:none;object-fit:cover}
 .visor button{width:54px;height:54px;display:grid;place-items:center;background:var(--rosa);color:#000;border-radius:2px 2px 12px 12px;transition:background-color .2s}.visor .flecha{width:26px;height:26px}.vantes .flecha{transform:scaleX(-1)}
 @media(hover:hover){.visor button:hover{background:#FFB400}}
 .visor{margin:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;border:0;background:rgba(0,0,0,.95);color:#fff;overflow:hidden}.visor[open]{display:grid;place-items:center}.visor::backdrop{background:#000}

@@ -91,7 +91,7 @@
   }
 
   // ---------- Fotos de mochilas: pasan solas con el scroll; al pulsar una se abre en grande
-  const pista = $('#pista'), tira = $('#tira'), fila = $('#tira ul'), fotos = $$('button', tira), visor = $('#visor');
+  const tira = $('#tira'), fila = $('#tira ul'), fotos = $$('button', tira), visor = $('#visor');
   let cual = 0;
   const muestra = i => { cual = (i + fotos.length) % fotos.length; const f = $('#vfoto'); f.src = $('img', fotos[cual]).src; f.alt = fotos[cual].getAttribute('aria-label').replace('Ampliar: ', ''); $('#vcuenta').textContent = (cual + 1) + ' de ' + fotos.length; };
   fotos.forEach((b, i) => b.addEventListener('click', () => { muestra(i); visor.showModal(); document.body.style.overflow = 'hidden'; }));
@@ -106,21 +106,20 @@
   const cab = $('#cab'), escala = $('#escala'), ventana = $('.ventana'), foto = $('.ventana img'), caja = $('#producto'), pieza = $('#producto img');
   let m = {}, a = 0, b = 0, d = 0, vivo = false;
   const mide = () => {
-    // La tira se queda fija en pantalla y la página avanza por detrás lo justo para que pasen todas
+    // Las fotos pasan mientras la tira cruza la pantalla: empiezan al verse entera y acaban antes de que salga por arriba
     const sola = !movil.matches && !quieto, sobra = Math.max(0, fila.scrollWidth - document.documentElement.clientWidth);
     tira.classList.toggle('sola', sola); if (!sola) fila.style.transform = '';
-    const ruta = sobra * .8, alta = tira.offsetHeight; pista.style.height = sola ? Math.round(alta + ruta + innerHeight * .22) + 'px' : '';
     const y = scrollY, r = escala.getBoundingClientRect(), p = caja.getBoundingClientRect();
-    m = { alto: innerHeight, e0: r.top + y, eh: r.height, p0: p.top + y, ph: p.height, chico: movil.matches, sola, sobra, ruta, t0: pista.getBoundingClientRect().top + y - (parseFloat(getComputedStyle(tira).top) || 0) };
+    m = { alto: innerHeight, e0: r.top + y, eh: r.height, p0: p.top + y, ph: p.height, chico: movil.matches, sola, sobra, t0: tira.getBoundingClientRect().top + y, ini: Math.max(260, innerHeight - tira.offsetHeight * .85), fin: Math.max(84, innerHeight * .19) };
   };
   const tope = v => Math.min(1, Math.max(0, v));
-  const ensena = i => { const f = fotos[i].parentNode; scrollTo({ top: m.t0 + innerHeight * .06 + m.ruta * tope((f.offsetLeft + f.offsetWidth / 2 - innerWidth / 2) / m.sobra), behavior: 'auto' }); };
+  const ensena = i => { const f = fotos[i].parentNode; scrollTo({ top: m.t0 - m.ini + (m.ini - m.fin) * tope((f.offsetLeft + f.offsetWidth / 2 - innerWidth / 2) / m.sobra), behavior: 'auto' }); };
   tira.addEventListener('focusin', e => { const i = fotos.indexOf(e.target); if (m.sola && i >= 0 && e.target.matches(':focus-visible')) ensena(i); });
   const paso = () => {
     const y = scrollY; cab.classList.toggle('baja', y > 40);
     if (quieto) { vivo = false; return; }
-    const oa = tope((y + m.alto * .75 - m.e0) / (m.eh - m.alto * .32)), ob = m.sola ? tope((y - m.t0 - m.alto * .06) / m.ruta) : 0, od = tope((y + m.alto - m.p0) / (m.alto + m.ph));
-    a += (oa - a) * .2; b += (ob - b) * .2; d += (od - d) * .14;
+    const oa = tope((y + m.alto * .75 - m.e0) / (m.eh - m.alto * .32)), ob = m.sola ? tope((y + m.ini - m.t0) / (m.ini - m.fin)) : 0, od = tope((y + m.alto - m.p0) / (m.alto + m.ph));
+    a += (oa - a) * .2; b += (ob - b) * .16; d += (od - d) * .14;
     if (Math.abs(oa - a) < .0006) a = oa; if (Math.abs(ob - b) < .0002) b = ob; if (Math.abs(od - d) < .0006) d = od;
     const q = 1 - a, v = m.chico ? 10 : 14, h = m.chico ? 5 : 22;
     ventana.style.clipPath = `inset(${(q * v).toFixed(2)}% ${(q * h).toFixed(2)}%)`;
