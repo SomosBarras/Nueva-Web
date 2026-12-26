@@ -26,6 +26,7 @@ Web de empresa de Somos Barras (somosbarras.com): gestión de barras y mochilas 
 - Festivales sobre fondo blanco, con nombres que se encienden en rosa por grupos.
 - «Únete al staff» llega por FormSubmit a hola@somosbarras.com, no a WhatsApp. No se pide el DNI.
 - Página `/mochilas-de-cerveza`: solo datos que ya estén en la portada, sin precios ni zonas.
+- En `/mochilas-de-cerveza`, segunda mochila de frente con «Piedra, papel o cerveza» (montaje sobre la foto frontal) para contar que el frontal es un espacio publicitario que puede usar el evento. El visor de varias vistas se probó y Sebas lo descartó.
 - El alquiler de mochilas incluye el personal técnico, no los mochileros. No decir en ninguna página que van incluidos.
 - El medidor de visitas de Cloudflare (Web Analytics, lo añade Cloudflare al publicar) se queda encendido.
 - No publicar consumos ni datos reales de festivales. Sin precios en la web.
