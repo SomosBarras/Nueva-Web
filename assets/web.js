@@ -16,11 +16,11 @@
   addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { ponMenu(false); abre.focus(); } });
 
   // ---------- Sección actual en la cabecera
-  const enlaces = $$('.cab nav a[href^="#"]:not(.boton)');
+  const enlaces = $$('.cab nav a:is([href^="#"], [data-sec]):not(.boton)'), sec = a => a.dataset.sec || a.hash.slice(1);
   const ojo = new IntersectionObserver(es => es.forEach(e => {
-    const a = enlaces.find(x => x.hash === '#' + e.target.id); if (a) a.classList.toggle('aqui', e.isIntersecting);
+    const a = enlaces.find(x => sec(x) === e.target.id); if (a) a.classList.toggle('aqui', e.isIntersecting);
   }), { rootMargin: '-45% 0px -50% 0px' });
-  enlaces.forEach(a => { const s = $(a.hash); if (s) ojo.observe(s); });
+  enlaces.forEach(a => { const s = document.getElementById(sec(a)); if (s) ojo.observe(s); });
 
   // ---------- En pantallas táctiles, cada botón se llena una vez al aparecer
   if (!quieto && matchMedia('(hover: none)').matches) {
