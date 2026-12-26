@@ -90,6 +90,19 @@
     $$('h2').forEach(h => { if ($('.l', h)) { h.dataset.l = ''; lee.observe(h); } });
   }
 
+  // ---------- Nombres de festivales: se llenan de cerveza una vez, de izquierda a derecha y de arriba abajo
+  const cana = $('.eventos ul');
+  if (cana && !quieto) {
+    const nombres = $$('li', cana); cana.classList.add('cana');
+    const sirve = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return; sirve.disconnect();
+      const c = cana.getBoundingClientRect(); let fin = 0;
+      nombres.forEach(n => { const r = n.getBoundingClientRect(), t = (r.left - c.left) / c.width * .7 + (r.top - c.top) / c.height * 1.1; fin = Math.max(fin, t); n.style.setProperty('--t', t.toFixed(2) + 's'); });
+      requestAnimationFrame(() => cana.classList.add('sirve')); setTimeout(() => cana.classList.add('lista'), (fin + 1.8) * 1000);
+    }, { rootMargin: '0px 0px -30% 0px' });
+    sirve.observe(cana);
+  }
+
   // ---------- Fotos de mochilas: pasan solas con el scroll; al pulsar una se abre en grande
   const tira = $('#tira'), fila = $('#tira ul'), fotos = $$('button', tira), visor = $('#visor');
   let cual = 0;

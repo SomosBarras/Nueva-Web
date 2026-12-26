@@ -102,7 +102,12 @@ dt{font-size:clamp(1.5rem,2.1vw,2.1rem);line-height:1.04}dd{margin-top:8px;font-
 .eventos{background:#fff;padding:var(--hueco) 0}
 .eventos h2{font-size:clamp(1.35rem,2vw,1.9rem);line-height:1.1;letter-spacing:-.01em}
 .eventos ul{display:flex;flex-wrap:wrap;gap:.04em .55em;margin-top:clamp(24px,2.6vw,38px);font-size:clamp(1.9rem,4.5vw,4.4rem);font-weight:800;font-stretch:76%;line-height:1.12;letter-spacing:-.018em}
-.eventos li{transition:color .15s}@media(hover:hover){.eventos li:hover{color:#d3145f}}
+/* Los nombres empiezan como vasos vacíos; una ola de cerveza los recorre y los deja en negro */
+.eventos li{padding:.06em .04em .14em;margin:-.06em -.04em -.14em}
+.cana li{color:transparent;-webkit-background-clip:text;background-clip:text;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 500' preserveAspectRatio='none'%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='500' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='.56' stop-color='%23FFB400'/%3E%3Cstop offset='.68' stop-color='%23b86a00'/%3E%3Cstop offset='.8' stop-color='%23000'/%3E%3C/linearGradient%3E%3Cpath fill='%23d2d2d2' d='M0 0h140v500H0z'/%3E%3Cpath fill='%23fff0c9' d='M0 122c23-12 47-12 70 0s47 12 70 0V500H0z'/%3E%3Cpath fill='url%28%23g%29' d='M0 146c23 9 47 9 70 0s47-9 70 0V500H0z'/%3E%3C/svg%3E");background-size:2.4em 500%;background-position:0 0}
+.cana.sirve li{background-position:4.8em 100%;transition:background-position 1.7s cubic-bezier(.45,.05,.3,1);transition-delay:var(--t)}
+@media(hover:hover){.cana.lista li{transition:background-position .7s cubic-bezier(.25,.8,.25,1)}.cana.lista li:hover{background-position:0 46%}}
+@media(forced-colors:active){.cana li{color:CanvasText;background:none}}
 
 /* Equipo */
 .equipo{background:#000;color:#fff;display:grid;grid-template-columns:7fr 5fr;align-items:stretch}
