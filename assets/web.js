@@ -90,18 +90,24 @@
     $$('h2').forEach(h => { if ($('.l', h)) { h.dataset.l = ''; lee.observe(h); } });
   }
 
-  // ---------- Zona de festivales: se llena de cerveza una vez, y cada texto pasa a negro cuando la cerveza lo alcanza
-  const vaso = $('.eventos');
-  if (vaso && !quieto) {
-    vaso.classList.add('vacio');
-    const hora = alto => { for (let t = 0; t <= 1; t += .01) if (3 * (1 - t) * t * t + t * t * t >= alto) return 3 * (1 - t) * (1 - t) * t * .4 + 3 * (1 - t) * t * t * .3 + t * t * t; return 1; };
-    const sirve = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return; sirve.disconnect();
-      const v = vaso.getBoundingClientRect();
-      $$('h2, li', vaso).forEach(n => n.style.setProperty('--t', (hora((v.bottom - n.getBoundingClientRect().bottom) / v.height) * 2.8).toFixed(2) + 's'));
-      requestAnimationFrame(() => vaso.classList.add('sirve')); setTimeout(() => vaso.classList.remove('vacio', 'sirve'), 3300);
-    }, { rootMargin: '0px 0px -45% 0px' });
-    sirve.observe(vaso);
+  // ---------- Nombres de festivales: se encienden en rosa de tres en tres, lejos unos de otros, solo mientras se ven
+  const lista = $('.eventos ul');
+  if (lista && !quieto) {
+    const nombres = $$('li', lista); let turno = 0, usados = [];
+    const enciende = () => {
+      const libres = nombres.filter(n => !usados.includes(n)).sort(() => Math.random() - .5), centro = n => [n.offsetLeft + n.offsetWidth / 2, n.offsetTop * 2.2];
+      const grupo = [libres[0]];
+      while (grupo.length < 3) {
+        let mejor = null, lejos = -1;
+        libres.slice(0, 9).forEach(n => { if (grupo.includes(n)) return; const [x, y] = centro(n), d = Math.min(...grupo.map(g => { const [a, b] = centro(g); return Math.hypot(a - x, b - y); })); if (d > lejos) { lejos = d; mejor = n; } });
+        grupo.push(mejor);
+      }
+      usados = usados.concat(grupo).slice(-12);
+      grupo.forEach((n, i) => setTimeout(() => { n.classList.add('luz'); setTimeout(() => n.classList.remove('luz'), 1300); }, i * 220));
+    };
+    new IntersectionObserver(([e]) => {
+      clearInterval(turno); if (e.isIntersecting) { enciende(); turno = setInterval(() => { if (!document.hidden) enciende(); }, 1700); }
+    }, { threshold: .25 }).observe(lista);
   }
 
   // ---------- Fotos de mochilas: pasan solas con el scroll; al pulsar una se abre en grande
