@@ -7,6 +7,7 @@ Web de empresa de Somos Barras (somosbarras.com): gestión de barras y mochilas 
 - Todo lo que entra en `main` se publica solo en Cloudflare Pages (proyecto `somosbarras`), en alrededor de un minuto.
 - El dominio está registrado en WordPress.com (no cancelar) y sus DNS se llevan en Cloudflare. El correo es Google Workspace: no tocar los registros de correo.
 - La dirección antigua de Vercel solo redirige al dominio (`vercel.json`).
+- Google Search Console está dado de alta con la etiqueta `google-site-verification` de la portada (en `taller/gen.py`): si se quita, se pierde el acceso.
 - `_headers` (caché y seguridad) y `_redirects` (oculta esta carpeta de trabajo) son de Cloudflare.
 
 ## Cómo se edita
