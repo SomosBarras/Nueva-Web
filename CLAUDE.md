@@ -10,6 +10,8 @@ Web de empresa de Somos Barras (somosbarras.com): gestión de barras y mochilas 
 - Google Search Console está dado de alta con la etiqueta `google-site-verification` de la portada (en `taller/gen.py`): si se quita, se pierde el acceso.
 - `_headers` (caché y seguridad) y `_redirects` (oculta esta carpeta de trabajo) son de Cloudflare.
 
+- `mochileros/` es la app de la tablet (somosbarras.com/mochileros/), copia del repositorio privado `control-mochileros`: se cambia allí y se copia aquí. No enlazarla desde la web ni ponerla en el sitemap.
+
 ## Cómo se edita
 
 - Los `.html`, `sitemap.xml` y `robots.txt` son GENERADOS: no editarlos a mano.
