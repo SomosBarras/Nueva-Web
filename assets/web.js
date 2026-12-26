@@ -45,17 +45,6 @@
     ficha.addEventListener('submit', () => { if (!cv.files.length) cv.disabled = true; boton.disabled = true; $('span', boton).textContent = 'Enviando…'; });
     addEventListener('pageshow', () => { cv.disabled = false; boton.disabled = false; $('span', boton).textContent = 'Enviar mis datos'; });
   }
-
-  // ---------- Vistas de la mochila: arrastrar o pulsar para ir de frente a espalda
-  const giro = $('#giro');
-  if (giro) {
-    const vistas = $$('.vista', giro), mandos = $$('.mandos button', giro), zona = $('.vistas', giro); let v = 0, x0 = null;
-    const pon = i => { v = Math.min(vistas.length - 1, Math.max(0, i)); vistas.forEach((e, k) => e.classList.toggle('ve', k === v)); mandos.forEach((e, k) => e.setAttribute('aria-pressed', k === v)); };
-    mandos.forEach((b, i) => b.addEventListener('click', () => pon(i)));
-    zona.addEventListener('pointerdown', e => { x0 = e.clientX; zona.setPointerCapture(e.pointerId); });
-    zona.addEventListener('pointermove', e => { if (x0 === null) return; const d = e.clientX - x0; if (Math.abs(d) > 56) { pon(v + (d < 0 ? 1 : -1)); x0 = e.clientX; } });
-    ['pointerup', 'pointercancel'].forEach(n => zona.addEventListener(n, () => { x0 = null; }));
-  }
   if (!$('#tomas')) return; // lo que sigue es solo de la página de inicio
 
   // ---------- Servicios: se abre la foto señalada, enfocada o pulsada
