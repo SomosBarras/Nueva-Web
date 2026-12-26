@@ -14,9 +14,10 @@
   <!-- v13.3: "Reanudar" iluminado en verde durante la pausa · "FINALIZAR TURNO" en rojo, sin cuadrado -->
   <!-- v13.4: en pausa → tarjeta gris con ▶ Reanudar iluminado + cronómetro rosa del tiempo en pausa -->
   <!-- v13.5: cronómetro de pausa centrado y más grande · descanso acumulado del día en el PDF -->
+  <!-- v13.9: aviso de lista sin internet · aviso de día sin cerrar · enviar la copia fuera de la tablet · vista compacta · aviso de nombre o mochila repetidos · la tarjeta finalizada va al final · las tarjetas de color se leen bien · corregir una tanqueta ya no estropea los minutos -->
   <!-- v13.8: copia automática por evento · totales por persona · aviso de hora futura · borrar una tanqueta suelta · nombre de evento obligatorio · fecha de la jornada en que empieza el día · no dice «descargado» si aquí no se puede descargar -->
   <!-- v13.7: botón Nuevo evento (nombre+días+nº mochileros → tarjetas M01…) y menú ⋯ Más · v13.6: cronómetro de pausa como pop-up flotante (no mueve la tarjeta) · descanso en el resumen de Cerrar día -->
-  <title>Somos Barras · Control Mochileros v13.8</title>
+  <title>Somos Barras · Control Mochileros v13.9</title>
     <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-512.png" />
   <link rel="apple-touch-icon" href="icon-512.png" />
@@ -113,9 +114,10 @@
     }
     .card-mochilero:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.12); transform: translateY(-1px); }
 
-    .card-verde   { border-color: var(--green-border)  !important; background: rgba(0,168,84,0.14); }
-    .card-amarillo{ border-color: var(--yellow-border) !important; background: rgba(212,140,0,0.12); }
-    .card-naranja { border-color: var(--orange-border) !important; background: rgba(229,90,0,0.12); }
+    /* v13.9: el color va sobre blanco (sobre el fondo oscuro no se leía el nombre) */
+    .card-verde   { border-color: var(--green-border)  !important; background: linear-gradient(rgba(0,168,84,0.14),rgba(0,168,84,0.14)), #fff; }
+    .card-amarillo{ border-color: var(--yellow-border) !important; background: linear-gradient(rgba(212,140,0,0.12),rgba(212,140,0,0.12)), #fff; }
+    .card-naranja { border-color: var(--orange-border) !important; background: linear-gradient(rgba(229,90,0,0.12),rgba(229,90,0,0.12)), #fff; }
     .card-gris    { border-color: rgba(0,0,0,0.10)     !important; background: #FAFAFA; }
 
     /* ── Dots de estado ── */
@@ -321,6 +323,43 @@
     }
     .btn-carga:disabled:not(.btn-carga-ok) { background: #BBB; cursor: not-allowed; }
 
+    /* v13.9: ¿funciona ya sin internet? */
+    #offlineInfo { font-size: 0.78rem; font-weight: 700; color: #FFD166; }
+    #offlineInfo.ok { color: #5DF0A0; opacity: 0.85; }
+    #offlineInfo.mal { color: #FF6B6B; }
+
+    /* v13.9: avisos sobre las tarjetas (día sin cerrar, copia sin enviar) */
+    .aviso { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;
+             background: #FFF4D6; border: 2px solid #D48C00; border-radius: 14px; padding: 12px 16px;
+             color: #4A3200; font-size: 0.92rem; font-weight: 600; line-height: 1.4; }
+    .aviso > span { flex: 1; min-width: 220px; }
+    .aviso button { min-height: 44px; padding: 0 16px; border-radius: 11px; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+                    background: #4A3200; color: #fff; border: none; }
+    .aviso button.sec { background: transparent; color: #4A3200; border: 1.5px solid rgba(74,50,0,0.4); }
+
+    /* v13.9: vista compacta */
+    #mochilerosGrid { display: grid; grid-template-columns: repeat(auto-fill,minmax(310px,1fr)); gap: 13px; }
+    #mochilerosGrid.compacta { grid-template-columns: repeat(auto-fill,minmax(228px,1fr)); gap: 10px; align-items: start; }
+    #btnVista { min-height: 40px; background: transparent; color: rgba(255,255,255,0.8); border-color: rgba(255,255,255,0.3); }
+    .card-mochilero.cc { padding: 11px 12px; border-radius: 16px; }
+    .card-mochilero.cc:hover { transform: none; }
+    .card-pausa.cc > * { opacity: 1 !important; }
+    .card-abierta { grid-column: span 2; }
+    .cc-top { display: flex; align-items: center; gap: 7px; }
+    .cc-top .dot { margin-top: 0; }
+    .cc-nom { flex: 1; min-width: 0; font-size: 1.5rem; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cc-inc { font-size: 1.4rem; line-height: 1.1; color: var(--pink); }
+    .cc-info { display: flex; justify-content: space-between; gap: 8px; margin: 3px 0 8px; font-size: 0.84rem; font-weight: 600; color: var(--text-2); white-space: nowrap; }
+    .cc-info b { color: var(--text-1); font-size: 1rem; }
+    .cc-btns { display: flex; gap: 6px; }
+    .cc-btns .btn-carga { flex: 1; min-width: 0; min-height: 50px; padding: 4px; font-size: 0.85rem; letter-spacing: 0.03em; }
+    .cc-btns .cc-go { background: var(--green); }
+    .cc-mini { width: 44px; flex-shrink: 0; border-radius: 12px; background: var(--surface2); border: 1.5px solid var(--border-strong);
+               color: var(--text-2); font-size: 1.15rem; font-weight: 800; cursor: pointer; }
+    .cc-mini:disabled { opacity: 0.35; }
+    .btn-recoger { width: 100%; min-height: 44px; margin-top: 8px; border-radius: 10px; background: var(--surface2);
+                   border: 1.5px solid var(--border-strong); color: var(--text-2); font-weight: 700; cursor: pointer; }
+
   </style>
 </head>
 <body>
@@ -348,6 +387,7 @@
           style="display:none;width:220px;font-size:0.88rem;padding:5px 12px;background:#222;border-color:#444;color:#fff;"
           onblur="guardarEvento()" onkeydown="if(event.key==='Enter')guardarEvento()" />
         <span id="guardadoInfo">—</span>
+        <span id="offlineInfo"></span>
       </div>
     </div>
 
@@ -390,14 +430,28 @@
 <!-- ─── CONTENIDO ─────────────────────────────────────── -->
 <div class="page-body">
 
+  <!-- v13.9: avisos -->
+  <div id="avisoOlvidado" class="aviso" style="display:none;">
+    <span id="avisoOlvidadoTxt"></span>
+    <button onclick="abrirModalCerrarDia()">🌙 Cerrar día</button>
+    <button class="sec" onclick="esMismoDia()">Es el mismo día</button>
+  </div>
+  <div id="avisoCopia" class="aviso" style="display:none;">
+    <span id="avisoCopiaTxt"></span>
+    <button onclick="enviarCopia()">📲 Enviar copia</button>
+    <button class="sec" onclick="copiaMasTarde()">Más tarde</button>
+  </div>
+
   <!-- Días cerrados -->
   <div id="diasCerradosSection" style="display:none;margin-bottom:16px;">
     <p class="bebas" style="font-size:1rem;color:var(--text-4);margin-bottom:8px;letter-spacing:0.08em;">DÍAS ANTERIORES</p>
     <div id="diasCerradosList" style="display:flex;flex-direction:column;gap:7px;"></div>
   </div>
   <!-- Grid -->
-  <div id="mochilerosGrid"
-    style="display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:13px;"></div>
+  <div id="barraVista" style="display:none;justify-content:flex-end;margin-bottom:10px;">
+    <button id="btnVista" class="hbtn" onclick="cambiarVista()">▦ Vista compacta</button>
+  </div>
+  <div id="mochilerosGrid"></div>
 
   <!-- Estado vacío -->
   <div id="emptyState" style="display:none;text-align:center;padding:60px 20px;
@@ -421,7 +475,7 @@
 
 <!-- ─── TOAST ─────────────────────────────────────────── -->
 <div id="toast" class="toast"></div>
-<input type="file" id="inputImportJSON" accept=".json" style="display:none"
+<input type="file" id="inputImportJSON" accept=".json,.txt,application/json,text/plain" style="display:none"
   onchange="importarSesionJSON(event)" />
 
 <!-- ─── MODAL: Nuevo / Editar ─────────────────────────── -->
@@ -458,7 +512,7 @@
 
     <div style="display:flex;gap:10px;margin-top:22px;">
       <button class="btn-mc btn-mc-cancel" onclick="cerrarModal()">Cancelar</button>
-      <button class="btn-mc btn-mc-ok" onclick="confirmarModal()">Guardar</button>
+      <button id="btnGuardarModal" class="btn-mc btn-mc-ok" onclick="confirmarModal()">Guardar</button>
     </div>
     <div id="modalError" style="display:none;color:#E53030;font-size:13px;margin-top:10px;text-align:center;"></div>
     <!-- v9: eliminar mochilero (solo visible en modo edición) -->
@@ -541,9 +595,13 @@
         style="background:var(--pink);color:#fff;padding:14px;border-radius:12px;font-weight:700;font-size:0.95rem;cursor:pointer;border:none;touch-action:manipulation;">
         &#128190; Exportar sesi&#243;n (.json)
       </button>
+      <button onclick="enviarCopia()"
+        style="background:#111;color:#fff;padding:14px;border-radius:12px;font-weight:700;font-size:0.95rem;cursor:pointer;border:none;touch-action:manipulation;">
+        📲 Enviar copia (WhatsApp, correo…)
+      </button>
       <button onclick="document.getElementById('inputImportJSON').click()"
         style="background:var(--surface2);color:var(--text-2);padding:14px;border-radius:12px;font-weight:700;font-size:0.95rem;cursor:pointer;border:1.5px solid var(--border-strong);touch-action:manipulation;">
-        &#128229; Importar sesi&#243;n (.json)
+        &#128229; Importar copia (.json o .txt)
       </button>
       <button onclick="restaurarAutobackup()"
         style="background:transparent;color:#00B478;padding:14px;border-radius:12px;font-weight:700;font-size:0.95rem;cursor:pointer;border:1.5px solid rgba(0,180,120,0.4);touch-action:manipulation;">
@@ -580,6 +638,19 @@
 </div>
 
 
+
+<!-- ─── MODAL: día sin cerrar (v13.9) ───────────────────── -->
+<div id="modalOlvidado" class="modal-overlay" style="display:none;">
+  <div class="modal-box" style="text-align:center;">
+    <p style="font-size:2.5rem;margin-bottom:6px;">🌙</p>
+    <h2 class="bebas" id="olvidadoTitulo" style="font-size:2rem;margin-bottom:8px;"></h2>
+    <p id="olvidadoTxt" style="color:var(--text-2);font-size:0.92rem;line-height:1.5;margin-bottom:20px;"></p>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <button class="btn-mc btn-mc-confirm" onclick="cerrarModalOlvidado();abrirModalCerrarDia()">🌙 Sí, cerrar ese día</button>
+      <button class="btn-mc btn-mc-cancel" onclick="esMismoDia()">No, es el mismo día</button>
+    </div>
+  </div>
+</div>
 
 <!-- ─── MODAL: Nuevo evento (v13.7) ─────────────────────── -->
 <div id="modalEvento" class="modal-overlay" style="display:none;">
@@ -725,6 +796,9 @@ const DK = 'sb_diastot_v1'    // nº de días del evento (0 = sin definir)
 const IK = 'sb_evento_id_v1'      // v13.8: identificador del evento en curso
 const PK = 'sb_autobackup_previos_v1'  // v13.8: última copia de cada evento anterior
 const UK = 'sb_undo_cierre_v1'  // foto justo antes de cerrar un día
+const VK = 'sb_vista_v1'          // v13.9: 'compacta' o nada (completa)
+const MK = 'sb_mismo_dia_v1'      // v13.9: última tanqueta para la que se dijo «es el mismo día»
+const CK = 'sb_copia_enviada_v1'  // v13.9: último cierre cuya copia se envió fuera
 
 function lsGet(k) { try { return localStorage.getItem(k) } catch(e) { return null } }
 function lsSet(k, v) {
@@ -923,12 +997,22 @@ function cambiarEstado(id, nuevoEstado) {
   const m = mochileros.find(m => m.id === id)
   if (!m) return
   if ((m.estado || 'activo') === nuevoEstado) return
+  if (nuevoEstado === 'activo') {
+    if (preguntarSiOlvidado(() => cambiarEstado(id, nuevoEstado))) return
+    // v13.9: en la vista compacta el mismo botón pasa a ser REGISTRAR → un doble toque no debe apuntar una tanqueta
+    if (compacta()) {
+      recienActivos.add(id)
+      setTimeout(() => { recienActivos.delete(id); render() }, 1500)
+    }
+  }
   if (m.activoDesde) {
     m.tiempoActivoMs = (m.tiempoActivoMs || 0) + (Date.now() - m.activoDesde)
     m.activoDesde = null
   }
   if (nuevoEstado === 'activo') {
     m.activoDesde = Date.now()
+    // v13.9: su reloj arranca al empezar el turno, no al crear el evento ni al cerrar el día anterior
+    if (esperando(m) && !m.cargas.length) m.inicio = m.activoDesde
     if (!diaInicio) diaInicio = m.activoDesde   // arranca el reloj del día
   }
   // v13.5: al SALIR de una pausa, esa pausa se suma al descanso del mochilero
@@ -946,6 +1030,92 @@ function cambiarEstado(id, nuevoEstado) {
 function esperando(m) { return m.estado === 'pausa' && (!!m.pausaNoche || !m.pausaDesde) }
 
 const cooldowns = new Set()
+const recienActivos = new Set()
+
+// ════════════════════════════════════════════════════════════
+// DÍA SIN CERRAR  (v13.9)
+// Si pasan 6 h desde la última tanqueta y el día sigue abierto, lo normal es que se
+// olvidara cerrar: las nuevas se sumarían a la noche anterior y subirían de tramo.
+// ════════════════════════════════════════════════════════════
+const HUECO_OLVIDO = 6 * 3600000
+let _trasOlvidado = null
+
+function ultimaCarga() { return Math.max(0, ...mochileros.flatMap(m => m.cargas)) }
+function diaOlvidado() {
+  const u = ultimaCarga()
+  return u > 0 && Date.now() - u >= HUECO_OLVIDO && lsGet(MK) !== String(u)
+}
+// En un día olvidado el reloj se para en la última tanqueta (la noche no es descanso)
+function ahoraJornada() { return diaOlvidado() ? ultimaCarga() : Date.now() }
+function cuandoUltima() {
+  const u = ultimaCarga()
+  return `${new Date(u).toLocaleDateString('es-ES', { weekday: 'long' })} a las ${horaCorta(u)}`
+}
+function preguntarSiOlvidado(seguir) {
+  if (!diaOlvidado()) return false
+  _trasOlvidado = seguir
+  document.getElementById('olvidadoTitulo').textContent = `¿El Día ${diaActual} ya terminó?`
+  document.getElementById('olvidadoTxt').textContent = `Sigue abierto y su última tanqueta fue el ${cuandoUltima()}. ` +
+    'Si no lo cierras, las tanquetas de ahora se suman a ese día y los incentivos salen mal.'
+  document.getElementById('modalOlvidado').style.display = 'flex'
+  return true
+}
+function cerrarModalOlvidado() {
+  _trasOlvidado = null
+  document.getElementById('modalOlvidado').style.display = 'none'
+}
+function esMismoDia() {
+  const seguir = _trasOlvidado
+  lsSet(MK, String(ultimaCarga()))
+  cerrarModalOlvidado()
+  actualizarAvisos()
+  if (seguir) seguir()
+}
+function actualizarAvisos() {
+  const olv = diaOlvidado(), cop = !olv && copiaPendiente()
+  document.getElementById('avisoOlvidado').style.display = olv ? 'flex' : 'none'
+  if (olv) document.getElementById('avisoOlvidadoTxt').textContent =
+    `⚠️ El Día ${diaActual} sigue abierto. Última tanqueta: ${cuandoUltima()}. Ciérralo antes de empezar otro.`
+  document.getElementById('avisoCopia').style.display = cop ? 'flex' : 'none'
+  if (cop) document.getElementById('avisoCopiaTxt').textContent =
+    `📲 La copia del Día ${diasCerrados.at(-1).diaNum} solo está en esta tablet. ` +
+    (navigator.onLine ? 'Envíala para no perderla si la tablet se rompe.' : 'Envíala cuando haya internet.')
+}
+
+// ════════════════════════════════════════════════════════════
+// VISTA COMPACTA  (v13.9)
+// ════════════════════════════════════════════════════════════
+let _abierta = null   // en compacta, la tarjeta desplegada con ⋯
+function compacta() { return lsGet(VK) === 'compacta' }
+function cambiarVista() {
+  lsSet(VK, compacta() ? 'completa' : 'compacta')
+  _abierta = null
+  render()
+}
+function abrirTarjeta(id) { _abierta = _abierta === id ? null : id; render() }
+
+function cardCompactaHTML(m, color) {
+  const n = m.cargas.length, estado = m.estado || 'activo', enCool = cooldowns.has(m.id)
+  const pausa = estado === 'pausa' && !esperando(m)
+  let btn
+  if (enCool)                         btn = '<button class="btn-carga btn-carga-ok" disabled>✓ REGISTRADA</button>'
+  else if (recienActivos.has(m.id))   btn = '<button class="btn-carga" disabled>▶ EN TURNO</button>'
+  else if (estado === 'activo')       btn = '<button class="btn-carga" data-act="registrar">+ REGISTRAR</button>'
+  else if (estado === 'finalizado')   btn = '<button class="btn-carga" disabled>■ FINALIZADO</button>'
+  else btn = `<button class="btn-carga cc-go" data-act="activo">${pausa ? '▶ REANUDAR' : '▶ INICIAR'}</button>`
+  return `
+      <div class="cc-top"><div class="dot dot-${color}"></div>
+        <p class="bebas cc-nom">${esc(m.nombre)}</p>
+        <p class="bebas cc-inc">${calcularIncentivo(m.cargas)}€</p></div>
+      <div class="cc-info"><span>${esc(String(m.mochila).toUpperCase())} · <b>${n}</b> tanq</span>
+        ${pausa ? `<span>⏸ <b data-pausa="${m.pausaDesde}">00:00</b></span>`
+                : n ? `<span class="t-${color}">hace <b data-min="${m.cargas[n-1]}">—</b> min</span>` : ''}</div>
+      <div class="cc-btns">
+        <button class="cc-mini" data-act="deshacer" aria-label="Deshacer última tanqueta" ${n ? '' : 'disabled'}>↩</button>
+        ${btn}
+        <button class="cc-mini" data-act="abrir" aria-label="Pausa, finalizar y editar">⋯</button>
+      </div>`
+}
 
 function calcularColoresGrupo() {
   const colores = {}
@@ -995,6 +1165,7 @@ function render() {
   actualizarResumen()
   actualizarDiaBadge()
   actualizarBtnCerrarDia()
+  actualizarAvisos()
 }
 
 function actualizarBtnCerrarDia() {
@@ -1086,7 +1257,14 @@ function renderGrid() {
   empty.style.display = mochileros.length ? 'none' : 'block'
 
   const colores   = calcularColoresGrupo()
-  const ordenados = [...mochileros].sort((a, b) =>
+  const esCompacta = compacta()
+  grid.classList.toggle('compacta', esCompacta)
+  document.getElementById('barraVista').style.display = mochileros.length ? 'flex' : 'none'
+  document.getElementById('btnVista').textContent = esCompacta ? '▤ Vista completa' : '▦ Vista compacta'
+
+  // v13.9: las finalizadas, al final (el orden por nombre las devolvía a su sitio)
+  const fin = m => m.estado === 'finalizado' ? 1 : 0
+  const ordenados = [...mochileros].sort((a, b) => fin(a) - fin(b) ||
     String(a.nombre).localeCompare(String(b.nombre), 'es', { sensitivity: 'base' }))
 
   const vivos = new Set()
@@ -1095,8 +1273,10 @@ function renderGrid() {
     const color  = colores[m.id]
     const estado = m.estado || 'activo'
     const extra  = (estado === 'pausa' && !esperando(m)) ? ' card-pausa' : estado === 'finalizado' ? ' card-finalizado' : ''
-    const cls    = `card-mochilero card-${color}${extra}`
-    const html   = cardHTML(m, color)
+    const mini   = esCompacta && _abierta !== m.id
+    const cls    = `card-mochilero card-${color}${extra}${mini ? ' cc' : esCompacta ? ' card-abierta' : ''}`
+    const html   = mini ? cardCompactaHTML(m, color)
+                 : cardHTML(m, color) + (esCompacta ? '<button class="btn-recoger" data-act="abrir">▲ Recoger</button>' : '')
 
     let c = _cards.get(m.id)
     if (!c) {
@@ -1124,7 +1304,7 @@ function cerrarPausa(m) {
   m.pausaNoche = false
 }
 function descansoTotalMs(m) {
-  const enCurso = (m.estado === 'pausa' && m.pausaDesde && !m.pausaNoche) ? Date.now() - m.pausaDesde : 0
+  const enCurso = (m.estado === 'pausa' && m.pausaDesde && !m.pausaNoche) ? Math.max(0, ahoraJornada() - m.pausaDesde) : 0
   return (m.descansoMs || 0) + enCurso
 }
 
@@ -1319,6 +1499,8 @@ function registrarCarga(id) {
     mostrarToast(esperando(m) ? `▶ ${m.nombre} aún no ha empezado · Pulsa ▶ Iniciar turno` : `⏸ ${m.nombre} está en pausa · Pulsa ▶ Reanudar para registrar`)
     return
   }
+  if (recienActivos.has(id)) return
+  if (preguntarSiOlvidado(() => registrarCarga(id))) return
   const ts = Date.now()
   // cargasMs solo se usa si va en paralelo con cargas (datos viejos no lo tienen)
   if (Array.isArray(m.cargasMs) && m.cargasMs.length === m.cargas.length) m.cargasMs.push(msActivo(m))
@@ -1640,7 +1822,29 @@ function ejecutarReset() {
 // MODAL MOCHILERO
 // ════════════════════════════════════════════════════════════
 
+// v13.9: nombre o mochila que ya tiene otro. Avisa una vez; con un segundo toque se guarda igual.
+let _repetidoVisto = null
+const normNombre  = t => String(t).trim().replace(/\s+/g, ' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+const normMochila = t => String(t).toLowerCase().replace(/[^a-z0-9]/g, '').replace(/^m?0*(?=\d)/, '')   // M01 = 01 = 1
+function reiniciarRepetido() {
+  _repetidoVisto = null
+  document.getElementById('btnGuardarModal').textContent = 'Guardar'
+}
+function avisoRepetido(nombre, mochila) {
+  const yo = mochileros.find(m => m.id === _editandoId)
+  const otros = mochileros.filter(m => m !== yo)
+  const n = (!yo || normNombre(yo.nombre) !== normNombre(nombre)) && otros.find(m => normNombre(m.nombre) === normNombre(nombre))
+  // quien ya finalizó el turno puede haber pasado su mochila a otro
+  const k = (!yo || normMochila(yo.mochila) !== normMochila(mochila)) &&
+            otros.find(m => m.estado !== 'finalizado' && normMochila(m.mochila) === normMochila(mochila))
+  const av = []
+  if (n) av.push(`Ya hay un mochilero llamado ${n.nombre} (mochila ${n.mochila}).`)
+  if (k) av.push(`La mochila ${k.mochila} ya la lleva ${k.nombre}.`)
+  return av.join(' ')
+}
+
 function abrirModalNuevo() {
+  reiniciarRepetido()
   _editandoId = null
   document.getElementById('modalTitulo').textContent = 'Nuevo mochilero'
   document.getElementById('btnEliminarMochilero').style.display = 'none'
@@ -1656,6 +1860,7 @@ function abrirModalNuevo() {
 function abrirModalEditar(id) {
   const m = mochileros.find(m => m.id === id)
   if (!m) return
+  reiniciarRepetido()
   _editandoId = id
   document.getElementById('modalTitulo').textContent = 'Editar mochilero'
   document.getElementById('btnEliminarMochilero').style.display = 'block'
@@ -1685,6 +1890,15 @@ function confirmarModal() {
   }
   const mala = _cargasEdit.find(c => c.mala)
   if (mala) { avisoModal(txtFutura(mala.mala)); return }
+  const olvidada = diaOlvidado() && _cargasEdit.find(c => c.ts - ultimaCarga() >= HUECO_OLVIDO)
+  if (olvidada) { avisoModal(`⚠️ El Día ${diaActual} sigue abierto desde el ${cuandoUltima()}. Ciérralo antes de añadir la tanqueta de las ${hhmm(olvidada.ts)}.`); return }
+  const rep = avisoRepetido(nombre, mochila), huella = nombre + '|' + mochila
+  if (rep && _repetidoVisto !== huella) {
+    _repetidoVisto = huella
+    avisoModal(`⚠️ ${rep} Cámbialo o pulsa «Guardar igualmente».`)
+    document.getElementById('btnGuardarModal').textContent = 'Guardar igualmente'
+    return
+  }
   if (_editandoId === null) {
     const ahora = Date.now()
     mochileros.push({ id: nextId++, nombre, mochila, inicio: ahora, cargas: [], cargasMs: [],
@@ -1795,12 +2009,20 @@ function añadirCargaOlvidada() {
 }
 
 function aplicarCorreccionCargas(m, nuevas) {
-  // v13.8: si solo se han borrado tanquetas, se conserva el tiempo activo de las demás
-  const soloBorra = Array.isArray(m.cargasMs) && m.cargasMs.length === m.cargas.length && nuevas.every(t => m.cargas.includes(t))
-  const ms = soloBorra ? nuevas.map(t => m.cargasMs[m.cargas.indexOf(t)]) : []
+  // v13.9: las que no se tocan conservan su tiempo activo; las nuevas o movidas se calculan
+  // en proporción entre sus vecinas. (Antes se perdía todo y contaban las pausas y la espera.)
+  let ms = []
+  if (Array.isArray(m.cargasMs) && m.cargasMs.length === m.cargas.length) {
+    const puntos = m.cargas.map((t, i) => [t, m.cargasMs[i]]).filter(p => nuevas.includes(p[0]))
+    const ini = [Math.min(m.inicio || nuevas[0], nuevas[0]), 0], fin = [Date.now(), msActivo(m)]
+    ms = nuevas.map(t => {
+      const igual = puntos.find(p => p[0] === t)
+      if (igual) return igual[1]
+      const a = puntos.filter(p => p[0] < t).at(-1) || ini, b = puntos.find(p => p[0] > t) || fin
+      return b[0] > a[0] ? Math.round(a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0])) : a[1]
+    })
+  }
   m.cargas = nuevas
-  // Ya no se conoce el tiempo ACTIVO exacto de cada tanqueta → los minutos de
-  // este mochilero pasan a calcularse con la hora de reloj (cargasMs vacío).
   m.cargasMs = ms
   m.deshecha = null
   if (nuevas.length) {
@@ -1867,6 +2089,7 @@ const MODALES = {
   modalFinEvento:  () => cerrarModalFinEvento(),
   modalBackup:     () => cerrarModalBackup(),
   modalEliminar:   () => cerrarModalEliminar(),
+  modalOlvidado:   () => cerrarModalOlvidado(),
   modalIncentivos: () => cerrarModalIncentivos(),
 }
 Object.entries(MODALES).forEach(([id, cerrar]) => {
@@ -1889,6 +2112,7 @@ document.getElementById('mochilerosGrid').addEventListener('click', e => {
   if (!btn || !card || btn.disabled) return
   const id = Number(card.dataset.id)
   switch (btn.dataset.act) {
+    case 'abrir':     abrirTarjeta(id); break
     case 'editar':    abrirModalEditar(id); break
     case 'deshacer':  deshacerUltimaCarga(id); break
     case 'registrar': registrarCarga(id); break
@@ -2230,18 +2454,63 @@ function descargarArchivo(blob, nombre) {
   setTimeout(() => URL.revokeObjectURL(url), 10000)   // dar tiempo a Android a empezar la descarga
 }
 
+function sesionJSON() {
+  return JSON.stringify({
+    version: 'sb_v13', eventoId,
+    exportado: new Date().toISOString(),
+    eventoNombre, diasTotales, diaActual, mochileros, diasCerrados,
+    historialItems, nextId, diaInicio,
+    tramos: TRAMOS
+  }, null, 2)
+}
+
+// v13.9: enviar la copia fuera de la tablet con el menú «Compartir» de Android.
+// Va en .txt porque el navegador no deja compartir .json; dentro es la misma copia.
+function archivoCopia() {
+  const ev = normNombre(eventoNombre || 'evento').replace(/[^a-z0-9]+/g, '-')
+  const f = new Date()
+  const fecha = f.toLocaleDateString('es-ES').replace(/\//g, '-') + '-' + hhmm(f).replace(':', 'h')
+  return new File([sesionJSON()], `somos-barras-copia-${ev}-${fecha}.txt`, { type: 'text/plain' })
+}
+const PUEDE_COMPARTIR = (() => {
+  try { return PUEDE_DESCARGAR && !!navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.txt', { type: 'text/plain' })] }) }
+  catch(e) { return false }
+})()
+let _copiaLuego = null
+function huellaCopia() {
+  const d = diasCerrados.at(-1)
+  return d ? [eventoId, d.diaNum, d.hora, d.resumen.reduce((a, r) => a + r.tanquetas, 0)].join('|') : null
+}
+function copiaPendiente() {
+  const h = huellaCopia()
+  return PUEDE_COMPARTIR && !!h && h !== _copiaLuego && lsGet(CK) !== h
+}
+function copiaMasTarde() { _copiaLuego = huellaCopia(); actualizarAvisos() }
+async function enviarCopia() {
+  if (!mochileros.length && !diasCerrados.length) { mostrarToast('⚠️ Aún no hay datos que enviar'); return }
+  if (!PUEDE_DESCARGAR) { mostrarToast(TXT_SIN_DESCARGA, 4500); return }
+  const archivo = archivoCopia(), h = huellaCopia()
+  if (!PUEDE_COMPARTIR) {
+    descargarArchivo(archivo, archivo.name)
+    mostrarToast('💾 Aquí no se puede enviar directo · Copia en Descargas: envíala desde ahí', 5000)
+    return
+  }
+  try {
+    await navigator.share({ files: [archivo], title: archivo.name })
+    if (h) lsSet(CK, h)
+    actualizarAvisos()
+    cerrarModalBackup()
+    mostrarToast('📲 Copia pasada a la app elegida · Comprueba que ha llegado', 4500)
+  } catch(e) {
+    if (e.name !== 'AbortError') mostrarToast('❌ No se pudo enviar · Usa Exportar sesión', 4500)
+  }
+}
+
 // etiqueta: texto extra en el nombre del archivo · silencioso: sin toast
 function exportarSesionJSON(etiqueta, silencioso) {
   if (!PUEDE_DESCARGAR) { if (!silencioso) mostrarToast(TXT_SIN_DESCARGA, 4500); return }
   try {
-    const sesion = {
-      version: 'sb_v13', eventoId,
-      exportado: new Date().toISOString(),
-      eventoNombre, diasTotales, diaActual, mochileros, diasCerrados,
-      historialItems, nextId, diaInicio,
-      tramos: TRAMOS
-    }
-    const json  = JSON.stringify(sesion, null, 2)
+    const json  = sesionJSON()
     const fecha = new Date().toLocaleDateString('es-ES').replace(/\//g, '-')
     const hora  = horaCorta(Date.now()).replace(':', 'h')
     const extra = (typeof etiqueta === 'string' && etiqueta) ? etiqueta + '-' : ''
@@ -2773,6 +3042,42 @@ async function pedirWakeLock() {
   } catch(e) { _wakeLock = null }
 }
 
+// ════════════════════════════════════════════════════════════
+// ¿LISTA SIN INTERNET?  (v13.9)
+// Solo dice que sí cuando la app, el Excel, el PDF y las letras están guardados de verdad.
+// Si la conexión se cortó a medias, lo reintenta sola.
+// ════════════════════════════════════════════════════════════
+const NECESARIOS = ['./', 'lib/jspdf.umd.min.js', 'lib/jspdf.plugin.autotable.min.js', 'lib/xlsx.bundle.js',
+  'fonts/bebas-neue-latin-400-normal.woff2', 'fonts/dm-sans-latin-400-normal.woff2', 'fonts/dm-sans-latin-500-normal.woff2',
+  'fonts/dm-sans-latin-700-normal.woff2', 'fonts/dm-sans-latin-900-normal.woff2']
+async function listaSinInternet() {
+  const reg = await navigator.serviceWorker.getRegistration()
+  if (!reg || !reg.active) return false
+  let ultima = null, falta = []
+  for (const k of await caches.keys()) {
+    if (!k.startsWith('mochileros-') || !(await caches.has(k))) continue
+    ultima = await caches.open(k); falta = []
+    for (const a of NECESARIOS) if (!(await ultima.match(a, { ignoreSearch: true }))) falta.push(a)
+    if (!falta.length) return true
+  }
+  // Instalada pero incompleta (p. ej. Android borró parte): se completa ahora
+  if (ultima && !reg.installing && navigator.onLine) { await ultima.addAll(falta); return true }
+  return false
+}
+async function comprobarOffline() {
+  const el = document.getElementById('offlineInfo')
+  let lista = false
+  try {
+    lista = await listaSinInternet()
+    if (!lista && navigator.onLine) await navigator.serviceWorker.register('sw.js')
+  } catch(e) { console.warn('Sin internet: aún no está lista', e) }
+  el.className   = lista ? 'ok' : navigator.onLine ? '' : 'mal'
+  el.textContent = lista ? '✓ Lista para usar sin internet'
+                 : navigator.onLine ? '⏳ Preparando para usar sin internet… no la cierres'
+                 : '⚠️ Aún NO funciona sin internet · Conéctala y espera'
+  if (!lista) setTimeout(comprobarOffline, 2000)
+}
+
 function _init() {
   pintarNombreEvento()
   renderHistorialInicial()
@@ -2783,7 +3088,7 @@ function _init() {
   marcarGuardado(okTest)
   if (okTest) {
     const info = document.getElementById('guardadoInfo')
-    if (info) info.textContent = mochileros.length ? '✓ Datos cargados' : '✓ Listo'
+    if (info) info.textContent = mochileros.length ? '✓ Datos cargados' : '✓ Guardado activado'
   }
   if (_avisoCarga) mostrarToast(_avisoCarga, 6000)
 
@@ -2800,7 +3105,7 @@ function _init() {
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist() } catch(e) {}
 
   // Refresco cada 30 s: solo números (minutos y KPIs), sin redibujar tarjetas
-  setInterval(() => { try { actualizarMinutos(); actualizarResumen() } catch(e) { console.error(e) } }, 30000)
+  setInterval(() => { try { actualizarMinutos(); actualizarResumen(); actualizarAvisos() } catch(e) { console.error(e) } }, 30000)
   // v13.4: el cronómetro de pausa avanza cada segundo (se comprueba cada 0,5 s para no ir con retraso)
   setInterval(() => { try { actualizarCronos() } catch(e) { console.error(e) } }, 500)
 
@@ -2811,7 +3116,7 @@ function _init() {
   // Guardar al salir / minimizar (Android puede matar la app en segundo plano)
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') { guardarEnStorage(); guardarAutobackup() }
-    else { pedirWakeLock(); actualizarMinutos(); actualizarCronos(); actualizarResumen() }
+    else { pedirWakeLock(); actualizarMinutos(); actualizarCronos(); actualizarResumen(); actualizarAvisos() }
   })
   window.addEventListener('pagehide', () => guardarEnStorage())
 
@@ -2828,6 +3133,9 @@ function _init() {
   // Service worker = la app funciona sin internet (solo en https / localhost)
   if ('serviceWorker' in navigator && esWeb) {
     navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW no registrado:', e))
+    comprobarOffline()
+    window.addEventListener('online', actualizarAvisos)
+    window.addEventListener('offline', actualizarAvisos)
   }
 }
 if (document.readyState === 'loading') {

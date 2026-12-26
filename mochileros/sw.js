@@ -1,7 +1,7 @@
 // Control Mochileros: funciona sin internet.
 // Con internet pide siempre la versión nueva; si no llega en 3 s, usa la guardada.
 // Al publicar una versión nueva, cambia el número de CACHE.
-const CACHE = 'mochileros-13.8-1'
+const CACHE = 'mochileros-13.9-1'
 const ARCHIVOS = [
   './', 'manifest.json', 'icon-512.png',
   'lib/jspdf.umd.min.js', 'lib/jspdf.plugin.autotable.min.js', 'lib/xlsx.bundle.js',
