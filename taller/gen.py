@@ -26,7 +26,7 @@ ser=''.join(f'''<li class="hoja{' abierta' if i==0 else ''}">{im(f,a,LZ,'(max-wi
 ''' for i,(t,d,f,a) in enumerate(sv))
 ti=['Mochilero de Somos Mochilas cobrando una cerveza entre el público, al atardecer','Recarga de una mochila de Somos Mochilas en el punto de base','El equipo revisa el grifo de una mochila antes de salir a servir','Mochilero sirviendo entre el público de un festival','Mochila rosa con el lema No me sigas, ¡pídeme una!','Manos llenando un vaso con la pistola de la mochila','Mochila rosa con el lema Más fría que el corazón de tu ex','Tanqueta de cerveza preparada para recargar','Mochila rosa con el lema Piedra, papel o cerveza']
 tira=''.join(f'<li><button type="button" aria-label="Ampliar: {a}">{im(f"t{(i-1)%10}-m","",LZ)}</button></li>' for i,a in enumerate(ti) if i not in (1,3,5))
-nom="Warm Up|Low Festival|Spring Festival|Vibra Mahou|Nostalgia Millenial|Love the 90’s|Oasis|Hombres G|Melendi|Maná|Andy y Lucas|Robe|Leiva|Bryan Adams|Maka|Beret|Amaral|Cruz Cafuné|Mikel Izal|Arde Bogotá|Loquillo|Rels B|Ojete Calor|Viva Suecia|Guitarricadelafuente".split('|')
+nom="Warm Up|Low Festival|Spring Festival|Vibra Mahou|Nostalgia Milenial|Love the 90’s|Oasis|Hombres G|Melendi|Maná|Andy y Lucas|Robe|Leiva|Bryan Adams|Maka|Beret|Amaral|Cruz Cafuné|Mikel Izal|Arde Bogotá|Loquillo|Rels B|Ojete Calor|Viva Suecia|Guitarricadelafuente".split('|')
 h=f'''<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="canonical" href="https://somosbarras.com/">
