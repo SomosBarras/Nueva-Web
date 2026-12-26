@@ -41,11 +41,11 @@ h=f'''<!doctype html>
 <a class="saltar" href="#como">Saltar al contenido</a>
 <header class="cab" id="cab">
 <button class="abre" id="abre" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menú"><span></span><span></span></button>
-<nav class="izq" aria-label="Secciones"><a href="#servicios">Servicios</a><a href="#mochilas">Mochilas</a><a href="#eventos">Eventos</a></nav>
+<nav class="izq" aria-label="Secciones"><a href="#servicios">Servicios</a><a href="/mochilas-de-cerveza" data-sec="mochilas">Mochilas</a><a href="#eventos">Eventos</a></nav>
 <a class="logo" href="#inicio" translate="no"><img src="assets/logo.webp" width="720" height="79" alt="Somos Barras, inicio"></a>
 <nav class="der" aria-label="Empresa"><a href="#equipo">Equipo</a><a class="solo-ancho" href="/empleo">Únete al staff</a><a class="boton chico" href="#contacto">Contacto</a></nav>
 </header>
-<nav class="menu" id="menu" aria-label="Menú" hidden><a href="#servicios">Servicios</a><a href="#mochilas">Mochilas</a><a href="#eventos">Eventos</a><a href="#equipo">Equipo</a><a href="#contacto">Contacto</a><a class="peq" href="/empleo">Únete al staff</a></nav>
+<nav class="menu" id="menu" aria-label="Menú" hidden><a href="#servicios">Servicios</a><a href="/mochilas-de-cerveza" data-sec="mochilas">Mochilas</a><a href="#eventos">Eventos</a><a href="#equipo">Equipo</a><a href="#contacto">Contacto</a><a class="peq" href="/empleo">Únete al staff</a></nav>
 <main>
 <section class="portada" id="inicio"><div class="tomas" id="tomas">{hero}</div>
 <div class="ancho mensaje"><h1>{L('Cada barra.')}{L('Bajo control.')}</h1>
