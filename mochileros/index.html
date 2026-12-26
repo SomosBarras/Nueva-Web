@@ -14,8 +14,9 @@
   <!-- v13.3: "Reanudar" iluminado en verde durante la pausa · "FINALIZAR TURNO" en rojo, sin cuadrado -->
   <!-- v13.4: en pausa → tarjeta gris con ▶ Reanudar iluminado + cronómetro rosa del tiempo en pausa -->
   <!-- v13.5: cronómetro de pausa centrado y más grande · descanso acumulado del día en el PDF -->
+  <!-- v13.8: copia automática por evento · totales por persona · aviso de hora futura · borrar una tanqueta suelta · nombre de evento obligatorio · fecha de la jornada en que empieza el día · no dice «descargado» si aquí no se puede descargar -->
   <!-- v13.7: botón Nuevo evento (nombre+días+nº mochileros → tarjetas M01…) y menú ⋯ Más · v13.6: cronómetro de pausa como pop-up flotante (no mueve la tarjeta) · descanso en el resumen de Cerrar día -->
-  <title>Somos Barras · Control Mochileros v13.7</title>
+  <title>Somos Barras · Control Mochileros v13.8</title>
     <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-512.png" />
   <link rel="apple-touch-icon" href="icon-512.png" />
@@ -452,7 +453,7 @@
       </div>
       <p id="hintDeshecha" style="display:none;color:var(--text-3);font-size:0.78rem;margin-top:6px;"></p>
       <p style="color:var(--text-4);font-size:0.74rem;margin-top:6px;line-height:1.4;">
-        Pon la hora a la que pasó. Los cambios se aplican al pulsar Guardar.</p>
+        Pon la hora a la que pasó. ✕ borra esa tanqueta. Los cambios se aplican al pulsar Guardar.</p>
     </div>
 
     <div style="display:flex;gap:10px;margin-top:22px;">
@@ -549,6 +550,7 @@
         &#9851; Recuperar autobackup
       </button>
       <p id="autobackupInfo" style="color:var(--text-4);font-size:0.75rem;margin:-2px 0 2px;"></p>
+      <div id="copiasPrevias" style="display:flex;flex-direction:column;gap:7px;"></div>
       <button onclick="cerrarModalBackup()"
         style="padding:12px;border-radius:12px;background:var(--surface2);color:var(--text-2);font-weight:600;font-size:0.9rem;cursor:pointer;border:1.5px solid var(--border-strong);">
         Cerrar
@@ -584,7 +586,7 @@
   <div class="modal-box" style="max-width:440px;">
     <h2 class="bebas" style="font-size:2rem;color:var(--text-1);margin-bottom:12px;">🎪 Nuevo evento</h2>
     <label style="font-size:0.72rem;color:var(--text-4);">NOMBRE DEL EVENTO</label>
-    <input id="neNombre" class="modal-input" type="text" maxlength="40" placeholder="Ej: Warm Up 2026 (opcional)" style="margin-bottom:12px;" />
+    <input id="neNombre" class="modal-input" type="text" maxlength="40" placeholder="Ej: Warm Up 2026" style="margin-bottom:12px;" />
     <div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px;">
       <div><p style="font-size:0.72rem;color:var(--text-4);margin-bottom:4px;">DÍAS</p><div id="neDiasBox"></div></div>
       <div><p style="font-size:0.72rem;color:var(--text-4);margin-bottom:4px;">MOCHILEROS</p><div id="neMochBox"></div></div>
@@ -605,7 +607,7 @@
 <div id="modalExportar" class="modal-overlay" style="display:none;">
   <div class="modal-box" style="max-width:360px;">
     <h2 class="bebas" style="font-size:2rem;color:var(--text-1);margin-bottom:6px;">📤 Exportar datos</h2>
-    <p style="color:var(--text-3);font-size:0.85rem;line-height:1.5;margin-bottom:8px;">Excel y PDF: elige el día (cada día sale por separado). Se descarga en Descargas.</p>
+    <p id="expTexto" style="color:var(--text-3);font-size:0.85rem;line-height:1.5;margin-bottom:8px;">Excel y PDF: elige el día (cada día sale por separado). Se descarga en Descargas.</p>
     <select id="expDia" class="modal-input" style="margin-bottom:12px;"></select>
     <div style="display:flex;flex-direction:column;gap:9px;">
       <button class="btn-mc btn-mc-cancel" onclick="exportarDiaSel('excel')" style="color:#a0e0c0;">📊 Excel (.xlsx)</button>
@@ -720,6 +722,8 @@ const EK = 'sb_evento_v6'
 const TK = 'sb_tramos_v1'
 const AK = 'sb_autobackup_v1'   // autobackup periódico
 const DK = 'sb_diastot_v1'    // nº de días del evento (0 = sin definir)
+const IK = 'sb_evento_id_v1'      // v13.8: identificador del evento en curso
+const PK = 'sb_autobackup_previos_v1'  // v13.8: última copia de cada evento anterior
 const UK = 'sb_undo_cierre_v1'  // foto justo antes de cerrar un día
 
 function lsGet(k) { try { return localStorage.getItem(k) } catch(e) { return null } }
@@ -834,6 +838,13 @@ let eventoNombre  = ''
 cargarDeStorage()
 eventoNombre = lsGet(EK) || ''
 let diasTotales = parseInt(lsGet(DK), 10) || 0
+let eventoId = lsGet(IK) || nuevoEventoId()
+
+function nuevoEventoId() {
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
+  lsSet(IK, id)
+  return id
+}
 
 // ════════════════════════════════════════════════════════════
 // CONFIG DEL EVENTO  ·  fuente única de verdad
@@ -1120,13 +1131,23 @@ function descansoTotalMs(m) {
 // ════════════════════════════════════════════════════════════
 // v13.7 · MODELO DE DÍAS: cada día va por separado (para comparar días, horas, consumos…)
 // ════════════════════════════════════════════════════════════
+// v13.8: la fecha del día es la de la jornada en que empieza (primera tanqueta), no la del cierre.
+// Hasta las 6 de la mañana cuenta como la noche anterior, igual que en las franjas horarias.
+function fechaJornada() {
+  const f = new Date(Math.min(...mochileros.flatMap(m => m.cargas)))
+  if (f.getHours() < 6) f.setDate(f.getDate() - 1)
+  return {
+    fecha: f.toLocaleDateString('es-ES', {weekday:'short',day:'2-digit',month:'long'}),
+    fechaISO: `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}`
+  }
+}
 function getDiasModelo() {
   const dias = diasCerrados.map(d => ({ diaNum: d.diaNum, fecha: d.fecha, hora: d.hora, resumen: d.resumen, enCurso: false }))
   if (mochileros.some(m => m.cargas.length > 0)) {
     const ahora = new Date()
     dias.push({
       diaNum: diaActual, enCurso: true,
-      fecha: ahora.toLocaleDateString('es-ES', {weekday:'short',day:'2-digit',month:'long'}), hora: horaCorta(ahora),
+      fecha: fechaJornada().fecha, hora: horaCorta(ahora),
       resumen: mochileros.map(m => ({
         nombre: m.nombre, mochila: m.mochila, tanquetas: m.cargas.length, litros: m.cargas.length * LITROS_TANQUETA,
         incentivo: calcularIncentivo(m.cargas), tiempoMedio: m.cargas.length > 0 ? tiempoMedio(m) : 0,
@@ -1140,15 +1161,26 @@ function diasParaExportar(sel) {   // sel = nº de día, o null/'all' = todos (c
   const todos = getDiasModelo()
   return (sel === null || sel === undefined || sel === 'all') ? todos : todos.filter(d => d.diaNum === Number(sel))
 }
-function totalesPorMochilero(dias) {   // acumulado de todos los días, por nº de mochila
-  const m = {}
+// v13.8: acumulado de todos los días POR PERSONA (antes por nº de mochila: si dos personas
+// usaban la misma en días distintos, todo iba a la última). Si dos personas se llaman
+// igual el mismo día, se separan también por mochila.
+function totalesPorMochilero(dias) {
+  const norm = t => String(t).trim().replace(/\s+/g, ' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  const repetidos = new Set()
+  dias.forEach(d => {
+    const vistos = new Set()
+    d.resumen.forEach(r => { const n = norm(r.nombre); if (vistos.has(n)) repetidos.add(n); vistos.add(n) })
+  })
+  const m = new Map()
   dias.forEach(d => d.resumen.forEach(r => {
-    const k = String(r.mochila)
-    const o = m[k] || (m[k] = { mochila: k, nombre: r.nombre, dias: 0, tanquetas: 0, litros: 0, incentivo: 0 })
-    o.nombre = r.nombre; if (r.tanquetas > 0) o.dias++
+    const n = norm(r.nombre), moch = String(r.mochila), k = repetidos.has(n) ? n + '|' + moch : n
+    if (!m.has(k)) m.set(k, { mochilas: [], nombre: r.nombre, dias: 0, tanquetas: 0, litros: 0, incentivo: 0 })
+    const o = m.get(k)
+    if (!o.mochilas.includes(moch)) o.mochilas.push(moch)
+    if (r.tanquetas > 0) o.dias++
     o.tanquetas += r.tanquetas; o.litros += r.tanquetas * LITROS_TANQUETA; o.incentivo += r.incentivo
   }))
-  return Object.values(m).sort((a, b) => b.litros - a.litros)
+  return [...m.values()].map(o => ({ ...o, mochila: o.mochilas.join(', ') })).sort((a, b) => b.litros - a.litros)
 }
 function fmtMinDia(m) { m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0') }
 // Ventas del día en franjas de 30 min (de la primera a la última tanqueta, con las vacías incluidas)
@@ -1390,6 +1422,11 @@ function abrirModalCerrarDia() {
     mostrarToast('⚠️ No hay cargas registradas hoy')
     return
   }
+  if (!eventoNombre) {
+    window.scrollTo(0, 0); editarEvento()
+    mostrarToast('✏️ Escribe el nombre del evento y vuelve a pulsar Cerrar día', 4500)
+    return
+  }
   document.getElementById('cerrarDiaLabel').textContent = 'Día ' + diaActual
   const tTanq = mochileros.reduce((a,m) => a + m.cargas.length, 0)
   const tInc  = mochileros.reduce((a,m) => a + calcularIncentivo(m.cargas), 0)
@@ -1415,6 +1452,7 @@ function abrirModalCerrarDia() {
 
 // v13.7: al cerrar día, además del JSON se descargan el Excel y el PDF (uno tras otro)
 async function exportarCierreExtra(dia) {
+  if (!PUEDE_DESCARGAR) return
   const esp = ms => new Promise(r => setTimeout(r, ms))
   try { await esp(700); await generarExcel(dia); await esp(900); await generarPDF(dia) } catch(e) { console.error(e) }
 }
@@ -1447,7 +1485,7 @@ function ejecutarCerrarDia() {
   const ahora = new Date()
   diasCerrados.push({
     diaNum: diaActual,
-    fecha:  ahora.toLocaleDateString('es-ES', {weekday:'short',day:'2-digit',month:'long'}),
+    ...fechaJornada(),
     hora:   horaCorta(ahora),
     resumen: mochileros.map(m => ({
       nombre: m.nombre, mochila: m.mochila,
@@ -1472,10 +1510,11 @@ function ejecutarCerrarDia() {
   // v13: copia de seguridad descargada automáticamente en cada cierre
   exportarSesionJSON(`cierre-dia${diaAnterior}`, true)
   exportarCierreExtra(diaAnterior)
+  const copia = PUEDE_DESCARGAR ? 'Backup descargado' : '⚠️ Sin backup: aquí no se descargan archivos'
   if (diasTotales && diaAnterior >= diasTotales) {
-    mostrarToast(`🏁 Último día (${diaAnterior}/${diasTotales}) cerrado · Evento completo · Backup descargado`, 6000)
+    mostrarToast(`🏁 Último día (${diaAnterior}/${diasTotales}) cerrado · Evento completo · ${copia}`, 6000)
   } else {
-    mostrarToast(`🌙 Día ${diaAnterior} cerrado · Backup descargado · Pulsa ▶ Iniciar turno al empezar`, 5000)
+    mostrarToast(`🌙 Día ${diaAnterior} cerrado · ${copia} · Pulsa ▶ Iniciar turno al empezar`, 5000)
   }
 }
 
@@ -1514,16 +1553,23 @@ function abrirModalEvento() {
 function cerrarModalEvento() { document.getElementById('modalEvento').style.display = 'none' }
 let _neConfirm = false
 function crearEvento() {
-  const nombre = document.getElementById('neNombre').value.trim() || 'Evento'
+  const nombre = document.getElementById('neNombre').value.trim()
   const av = document.getElementById('neAviso')
+  if (!nombre) {   // v13.8: sin nombre, en el CRM un evento podía pisar a otro
+    av.textContent = 'Ponle nombre al evento.'
+    av.style.display = 'block'
+    document.getElementById('neNombre').focus()
+    return
+  }
   if ((mochileros.length || diasCerrados.length) && !_neConfirm) {
     _neConfirm = true
-    av.textContent = '⚠️ Ya hay un evento en curso. Se borrará (queda copia en 💾 Backup). Pulsa otra vez para confirmar.'
+    av.textContent = '⚠️ Ya hay un evento en curso. Se borrará (queda copia en ⋯ Más → 💾 Backup). Pulsa otra vez para confirmar.'
     av.style.display = 'block'
     document.getElementById('neBtnCrear').textContent = 'Sí, borrar y crear'
     return
   }
   guardarAutobackup()
+  eventoId = nuevoEventoId()   // v13.8: desde aquí, la copia automática es de otro evento
   eventoNombre = nombre; lsSet(EK, eventoNombre)
   diasTotales = _ne.dias; lsSet(DK, String(diasTotales))
   mochileros = []; nextId = 1; diasCerrados = []; diaActual = 1
@@ -1543,6 +1589,7 @@ function crearEvento() {
 }
 function abrirModalExportar() {
   const sel = document.getElementById('expDia')
+  if (!PUEDE_DESCARGAR) document.getElementById('expTexto').textContent = TXT_SIN_DESCARGA
   const dias = getDiasModelo()
   sel.innerHTML = dias.map(d => `<option value="${d.diaNum}">Día ${d.diaNum} · ${esc(d.fecha)}${d.enCurso ? ' (en curso)' : ''}</option>`).join('')
     + (dias.length > 1 ? '<option value="all">Todos los días (cada uno por separado)</option>' : '')
@@ -1564,6 +1611,7 @@ function abrirModalFinEvento()  { document.getElementById('modalFinEvento').styl
 function cerrarModalFinEvento() { document.getElementById('modalFinEvento').style.display = 'none' }
 function ejecutarFinEvento() {
   guardarAutobackup()   // última copia por si fue sin querer
+  eventoId = nuevoEventoId()
   mochileros = []; nextId = 1; diasCerrados = []; diaActual = 1
   historialItems = []; diaInicio = null
   diasTotales = 0; lsSet(DK, '0')
@@ -1635,6 +1683,8 @@ function confirmarModal() {
     err.textContent = 'Rellena nombre y número de mochila.'
     err.style.display = 'block'; return
   }
+  const mala = _cargasEdit.find(c => c.mala)
+  if (mala) { avisoModal(txtFutura(mala.mala)); return }
   if (_editandoId === null) {
     const ahora = Date.now()
     mochileros.push({ id: nextId++, nombre, mochila, inicio: ahora, cargas: [], cargasMs: [],
@@ -1677,6 +1727,22 @@ function tsDeHora(texto) {
   return d.getTime()
 }
 
+// v13.8: «ayer» solo vale si encaja con la jornada (p. ej. las 23:50 corregidas a las 00:10).
+// Si no, es una hora que todavía no ha llegado y se avisa en vez de guardarla como de ayer.
+function horaFutura(ts) {
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0)
+  if (ts >= hoy.getTime()) return false
+  const H = 3600000
+  return Date.now() - ts > 12 * H && !(diaInicio && ts >= diaInicio - 2 * H)
+}
+function avisoModal(txt) {
+  const err = document.getElementById('modalError')
+  err.textContent = txt
+  err.style.display = txt ? 'block' : 'none'
+  if (txt) err.scrollIntoView({ block: 'nearest' })
+}
+const txtFutura = h => `⚠️ Las ${h} todavía no han llegado. Revisa la hora.`
+
 function renderCargasEditor() {
   _cargasEdit.sort((a, b) => a.ts - b.ts)
   const cont = document.getElementById('listaCargas')
@@ -1684,9 +1750,12 @@ function renderCargasEditor() {
     ? _cargasEdit.map((c, i) => `
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
           <span class="bebas" style="font-size:1.3rem;width:34px;color:var(--text-3);">${i + 1}ª</span>
-          <input type="time" class="modal-input" style="padding:8px 12px;" value="${hhmm(c.ts)}"
+          <input type="time" class="modal-input" style="padding:8px 12px;${c.mala ? 'border-color:#E53030;' : ''}" value="${c.mala || hhmm(c.ts)}"
             onchange="cambiarHoraCarga(${i}, this.value)" />
           ${c.orig === null ? '<span style="font-size:11px;font-weight:700;color:var(--green-text);">NUEVA</span>' : ''}
+          <button onclick="quitarCarga(${i})" title="Borrar esta tanqueta" aria-label="Borrar la tanqueta ${i + 1}"
+            style="flex-shrink:0;width:42px;height:42px;border-radius:10px;cursor:pointer;background:transparent;
+                   border:1.5px solid rgba(229,48,48,0.4);color:#E53030;font-weight:800;touch-action:manipulation;">✕</button>
         </div>`).join('')
     : '<p style="color:var(--text-4);font-size:0.85rem;margin-bottom:6px;">Sin tanquetas hoy.</p>'
 }
@@ -1694,9 +1763,20 @@ function renderCargasEditor() {
 function cambiarHoraCarga(i, valor) {
   const c = _cargasEdit[i]
   if (c && valor) {
+    const igual = c.orig !== null && valor === hhmm(c.orig)
+    c.mala = !igual && horaFutura(tsDeHora(valor)) ? valor : null
+    avisoModal(c.mala ? txtFutura(valor) : '')
+    if (c.mala) { renderCargasEditor(); return }
     // si vuelve a su hora original, conserva el segundo exacto original
     c.ts = (c.orig !== null && valor === hhmm(c.orig)) ? c.orig : tsDeHora(valor)
   }
+  renderCargasEditor()
+}
+
+// v13.8: quita una tanqueta concreta (se aplica al pulsar Guardar; Cancelar la conserva)
+function quitarCarga(i) {
+  _cargasEdit.splice(i, 1)
+  avisoModal('')
   renderCargasEditor()
 }
 
@@ -1708,16 +1788,20 @@ function añadirCargaOlvidada() {
     err.style.display = 'block'
     return
   }
+  if (horaFutura(ts)) { avisoModal(txtFutura(document.getElementById('inputHoraNueva').value)); return }
   err.style.display = 'none'
   _cargasEdit.push({ ts, orig: null })
   renderCargasEditor()
 }
 
 function aplicarCorreccionCargas(m, nuevas) {
+  // v13.8: si solo se han borrado tanquetas, se conserva el tiempo activo de las demás
+  const soloBorra = Array.isArray(m.cargasMs) && m.cargasMs.length === m.cargas.length && nuevas.every(t => m.cargas.includes(t))
+  const ms = soloBorra ? nuevas.map(t => m.cargasMs[m.cargas.indexOf(t)]) : []
   m.cargas = nuevas
   // Ya no se conoce el tiempo ACTIVO exacto de cada tanqueta → los minutos de
   // este mochilero pasan a calcularse con la hora de reloj (cargasMs vacío).
-  m.cargasMs = []
+  m.cargasMs = ms
   m.deshecha = null
   if (nuevas.length) {
     if (!m.inicio || nuevas[0] < m.inicio) m.inicio = nuevas[0]
@@ -1736,8 +1820,8 @@ function pintarNombreEvento() {
   lbl.style.color = eventoNombre ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.35)'
   // v13.7: sin evento → no se muestran ni el día ni el nombre
   const hay = !!(eventoNombre || diasTotales || mochileros.length || diasCerrados.length)
-  lbl.style.display = eventoNombre ? 'inline' : 'none'
-  document.getElementById('eventoPin').style.display = eventoNombre ? 'inline' : 'none'
+  lbl.style.display = hay ? 'inline' : 'none'
+  document.getElementById('eventoPin').style.display = hay ? 'inline' : 'none'
   document.getElementById('diaBadge').style.display = hay ? '' : 'none'
 }
 function editarEvento() {
@@ -1751,7 +1835,7 @@ function editarEvento() {
 function guardarEvento() {
   const inp = document.getElementById('eventoInput')
   if (inp.style.display === 'none') return   // evita doble guardado (Enter + blur)
-  eventoNombre = inp.value.trim()
+  if (inp.value.trim()) eventoNombre = inp.value.trim()   // v13.8: no se puede dejar sin nombre
   marcarGuardado(lsSet(EK, eventoNombre))
   inp.style.display = 'none'
   pintarNombreEvento()
@@ -1819,13 +1903,16 @@ document.getElementById('mochilerosGrid').addEventListener('click', e => {
 function snapshotEstado() {
   return JSON.stringify({
     ts: Date.now(),
-    eventoNombre, diasTotales, diaActual, mochileros, diasCerrados,
+    eventoId, eventoNombre, diasTotales, diaActual, mochileros, diasCerrados,
     historialItems, nextId, diaInicio, tramos: TRAMOS
   })
 }
 
 function aplicarEstado(d) {
   aplicarDatos(d)
+  // v13.8: las copias de versiones anteriores no llevan identificador
+  if (d.eventoId) { eventoId = d.eventoId; lsSet(IK, eventoId) }
+  else if ((d.eventoNombre || '') !== eventoNombre) eventoId = nuevoEventoId()
   eventoNombre = d.eventoNombre || ''
   diasTotales = parseInt(d.diasTotales, 10) || 0
   lsSet(DK, String(diasTotales))
@@ -1849,7 +1936,49 @@ function aplicarEstado(d) {
 
 function guardarAutobackup() {
   if (!mochileros.length && !diasCerrados.length) return
+  // v13.8: si la copia guardada es de OTRO evento, se aparta antes de escribir la nueva
+  const previa = leerCopia(lsGet(AK))
+  if (previa && !esEventoActual(previa) && !apartarCopia(previa)) return   // si no se pudo apartar, no se pisa
   lsSet(AK, snapshotEstado())
+}
+
+const MAX_PREVIOS = 6
+function leerCopia(raw) {
+  try { const d = JSON.parse(raw); return d && Array.isArray(d.mochileros) ? d : null } catch(e) { return null }
+}
+function esEventoActual(d) {
+  return d.eventoId ? d.eventoId === eventoId : (d.eventoNombre || '') === eventoNombre
+}
+function copiasPrevias() {
+  try { const l = JSON.parse(lsGet(PK)); return Array.isArray(l) ? l : [] } catch(e) { return [] }
+}
+function apartarCopia(d) {
+  const lista = [d, ...copiasPrevias().filter(x => !(d.eventoId && x.eventoId === d.eventoId))].slice(0, MAX_PREVIOS)
+  while (lista.length) {
+    if (lsSet(PK, JSON.stringify(lista))) return true
+    if (lista.length === 1) return false
+    lista.pop()   // sin espacio: se suelta la más antigua
+  }
+  return false
+}
+function pintarCopiasPrevias() {
+  document.getElementById('copiasPrevias').innerHTML = copiasPrevias().map((d, i) => `
+      <button onclick="restaurarCopiaPrevia(${i})"
+        style="background:transparent;color:var(--text-2);padding:11px;border-radius:12px;font-weight:700;font-size:0.85rem;cursor:pointer;border:1.5px solid var(--border-strong);touch-action:manipulation;">
+        ♻ ${esc(d.eventoNombre || 'Evento sin nombre')} · ${esc(new Date(d.ts).toLocaleString('es-ES', {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}
+      </button>`).join('')
+}
+function restaurarCopiaPrevia(i) {
+  const d = copiasPrevias()[i]
+  if (!d) return
+  if (!confirm(`♻ Recuperar «${d.eventoNombre || 'Evento sin nombre'}»?\n\nEl evento actual se guarda como copia antes de cambiar.`)) return
+  try {
+    guardarAutobackup()
+    aplicarEstado(d)
+    guardarAutobackup()
+    cerrarModalBackup()
+    mostrarToast(`♻ ${eventoNombre || 'Evento'} recuperado`)
+  } catch(e) { mostrarToast('❌ Copia ilegible: ' + e.message) }
 }
 
 function restaurarAutobackup() {
@@ -1859,6 +1988,7 @@ function restaurarAutobackup() {
     const d = JSON.parse(raw)
     const cuando = new Date(d.ts).toLocaleString('es-ES')
     if (!confirm(`♻ Restaurar autobackup del ${cuando}?\n\nSe sobreescribirán los datos actuales.`)) return
+    if (!esEventoActual(d) && (mochileros.length || diasCerrados.length)) apartarCopia(JSON.parse(snapshotEstado()))
     aplicarEstado(d)
     cerrarModalBackup()
     mostrarToast(`♻ Autobackup restaurado (${cuando})`)
@@ -2082,9 +2212,14 @@ function abrirModalBackup()  {
       catch(e) { info.textContent = 'Autobackup guardado (fecha ilegible)' }
     } else info.textContent = 'Aún no hay autobackup (se crea solo cada 3 min)'
   }
+  pintarCopiasPrevias()
   document.getElementById('modalBackup').style.display = 'flex'
 }
 function cerrarModalBackup() { document.getElementById('modalBackup').style.display = 'none' }
+
+// v13.8: dentro de un marco (la vista de Claude) el navegador bloquea las descargas sin avisar
+const PUEDE_DESCARGAR = window.self === window.top
+const TXT_SIN_DESCARGA = '⚠️ Aquí no se pueden descargar archivos · Usa la app instalada en la tablet'
 
 function descargarArchivo(blob, nombre) {
   const url = URL.createObjectURL(blob)
@@ -2097,9 +2232,10 @@ function descargarArchivo(blob, nombre) {
 
 // etiqueta: texto extra en el nombre del archivo · silencioso: sin toast
 function exportarSesionJSON(etiqueta, silencioso) {
+  if (!PUEDE_DESCARGAR) { if (!silencioso) mostrarToast(TXT_SIN_DESCARGA, 4500); return }
   try {
     const sesion = {
-      version: 'sb_v13',
+      version: 'sb_v13', eventoId,
       exportado: new Date().toISOString(),
       eventoNombre, diasTotales, diaActual, mochileros, diasCerrados,
       historialItems, nextId, diaInicio,
@@ -2140,6 +2276,7 @@ function importarSesionJSON(event) {
         )
         if (!ok) { event.target.value = ''; return }
       }
+      guardarAutobackup()   // v13.8: copia de lo que había antes de importar
       aplicarEstado(sesion)
       cerrarModalBackup()
       mostrarToast(`✅ Sesión restaurada · ${mochileros.length} mochileros · Día ${diaActual}`)
@@ -2173,6 +2310,7 @@ function cargarScript(src) {
 }
 
 async function generarExcel(sel) {
+  if (!PUEDE_DESCARGAR) { mostrarToast(TXT_SIN_DESCARGA, 4500); return }
   mostrarToast('⏳ Preparando Excel…')
   try {
     await cargarScript('lib/xlsx.bundle.js')
@@ -2181,6 +2319,7 @@ async function generarExcel(sel) {
 }
 
 async function generarPDF(sel) {
+  if (!PUEDE_DESCARGAR) { mostrarToast(TXT_SIN_DESCARGA, 4500); return }
   mostrarToast('⏳ Preparando PDF…')
   try {
     await cargarScript('lib/jspdf.umd.min.js')
