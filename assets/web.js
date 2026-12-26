@@ -100,7 +100,7 @@
   const paso = () => {
     const y = scrollY; cab.classList.toggle('baja', y > 40);
     if (quieto) { vivo = false; return; }
-    const oa = tope((y + m.alto * .75 - m.e0) / (m.eh - m.alto * .32)), ob = tope((y + m.alto - m.t0) / (m.alto + m.th)), od = tope((y + m.alto - m.p0) / (m.alto + m.ph));
+    const oa = tope((y + m.alto * .75 - m.e0) / (m.eh - m.alto * .32)), ob = tope((y + m.alto * .5 - m.t0) / (m.alto * .5 + m.th * .6)), od = tope((y + m.alto - m.p0) / (m.alto + m.ph));
     a += (oa - a) * .2; b += (ob - b) * .16; d += (od - d) * .14;
     if (Math.abs(oa - a) < .0006) a = oa; if (Math.abs(ob - b) < .0004) b = ob; if (Math.abs(od - d) < .0006) d = od;
     const q = 1 - a, v = m.chico ? 10 : 14, h = m.chico ? 5 : 22;
