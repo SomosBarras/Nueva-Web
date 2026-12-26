@@ -90,17 +90,18 @@
     $$('h2').forEach(h => { if ($('.l', h)) { h.dataset.l = ''; lee.observe(h); } });
   }
 
-  // ---------- Nombres de festivales: se llenan de cerveza una vez, de izquierda a derecha y de arriba abajo
-  const cana = $('.eventos ul');
-  if (cana && !quieto) {
-    const nombres = $$('li', cana); cana.classList.add('cana');
+  // ---------- Zona de festivales: se llena de cerveza una vez, y cada texto pasa a negro cuando la cerveza lo alcanza
+  const vaso = $('.eventos');
+  if (vaso && !quieto) {
+    vaso.classList.add('vacio');
+    const hora = alto => { for (let t = 0; t <= 1; t += .01) if (3 * (1 - t) * t * t + t * t * t >= alto) return 3 * (1 - t) * (1 - t) * t * .4 + 3 * (1 - t) * t * t * .3 + t * t * t; return 1; };
     const sirve = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return; sirve.disconnect();
-      const c = cana.getBoundingClientRect(); let fin = 0;
-      nombres.forEach(n => { const r = n.getBoundingClientRect(), t = (r.left - c.left) / c.width * .7 + (r.top - c.top) / c.height * 1.1; fin = Math.max(fin, t); n.style.setProperty('--t', t.toFixed(2) + 's'); });
-      requestAnimationFrame(() => cana.classList.add('sirve')); setTimeout(() => cana.classList.add('lista'), (fin + 1.8) * 1000);
-    }, { rootMargin: '0px 0px -30% 0px' });
-    sirve.observe(cana);
+      const v = vaso.getBoundingClientRect();
+      $$('h2, li', vaso).forEach(n => n.style.setProperty('--t', (hora((v.bottom - n.getBoundingClientRect().bottom) / v.height) * 2.8).toFixed(2) + 's'));
+      requestAnimationFrame(() => vaso.classList.add('sirve')); setTimeout(() => vaso.classList.remove('vacio', 'sirve'), 3300);
+    }, { rootMargin: '0px 0px -45% 0px' });
+    sirve.observe(vaso);
   }
 
   // ---------- Fotos de mochilas: pasan solas con el scroll; al pulsar una se abre en grande
