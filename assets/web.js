@@ -31,20 +31,18 @@
     $$('main .boton').forEach(b => v.observe(b));
   }
 
-  // ---------- Formulario de empleo
+  // ---------- Formulario de empleo: prepara el mensaje; lo envía la persona desde su WhatsApp o su correo
   const ficha = $('#ficha');
-  if (ficha) {
-    $('#vuelta').value = location.origin + '/gracias';
-    const cv = $('#cv'), nota = $('#cvnota'), texto = nota.textContent, boton = $('#enviar');
-    cv.addEventListener('change', () => {
-      const f = cv.files[0], mal = f && (f.size > 5 * 1048576 || !/\.(pdf|docx?)$/i.test(f.name));
-      nota.classList.toggle('mal', !!mal);
-      nota.textContent = mal ? 'Ese archivo no vale: tiene que ser PDF o Word y pesar menos de 5 MB. Elige otro.' : f ? 'Adjunto: ' + f.name : texto;
-      if (mal) cv.value = '';
-    });
-    ficha.addEventListener('submit', () => { if (!cv.files.length) cv.disabled = true; boton.disabled = true; $('span', boton).textContent = 'Enviando…'; });
-    addEventListener('pageshow', () => { cv.disabled = false; boton.disabled = false; $('span', boton).textContent = 'Enviar mis datos'; });
-  }
+  if (ficha) ficha.addEventListener('submit', e => {
+    e.preventDefault();
+    const d = new FormData(ficha), v = k => String(d.get(k) || '').trim();
+    const texto = ['Hola, quiero unirme al staff de Somos Barras.', '', 'Puesto: ' + v('Puesto'), 'Nombre: ' + v('Nombre'), 'Teléfono: ' + v('Telefono'), 'Correo: ' + v('email'),
+      v('Experiencia') && 'Experiencia: ' + v('Experiencia'), '', 'Tengo 18 años o más y acepto la política de privacidad.'].join('\n').replace(/\n{3,}/g, '\n\n');
+    const correo = e.submitter && e.submitter.id === 'porcorreo';
+    location.href = correo ? 'mailto:hola@somosbarras.com?subject=' + encodeURIComponent('Candidatura: ' + v('Puesto') + ', ' + v('Nombre')) + '&body=' + encodeURIComponent(texto)
+      : 'https://wa.me/34661667318?text=' + encodeURIComponent(texto);
+    $('#aviso').textContent = correo ? 'Se ha abierto tu correo con la ficha escrita. Revísala y pulsa enviar. Puedes adjuntar tu currículum.' : 'Abriendo WhatsApp… Recuerda pulsar enviar en la conversación.';
+  });
   if (!$('#tomas')) return; // lo que sigue es solo de la página de inicio
 
   // ---------- Servicios: se abre la foto señalada, enfocada o pulsada
