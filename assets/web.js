@@ -90,48 +90,46 @@
     $$('h2').forEach(h => { if ($('.l', h)) { h.dataset.l = ''; lee.observe(h); } });
   }
 
-  // ---------- Fotos de mochilas: flechas, arrastre con el ratón y visor a pantalla completa
-  const tira = $('#tira'), fotos = $$('button', tira), atras = $('#antes'), adelante = $('#despues'), visor = $('#visor');
-  const mandos = () => { atras.disabled = tira.scrollLeft < 8; adelante.disabled = tira.scrollLeft > tira.scrollWidth - tira.clientWidth - 8; };
-  const pasa = s => tira.scrollBy({ left: s * tira.clientWidth * .7, behavior: quieto ? 'auto' : 'smooth' });
-  atras.addEventListener('click', () => pasa(-1)); adelante.addEventListener('click', () => pasa(1));
-  tira.addEventListener('scroll', mandos, { passive: true }); addEventListener('resize', mandos); addEventListener('load', mandos); mandos();
-  let desde = null, movido = false;
-  tira.addEventListener('pointerdown', e => { movido = false; if (e.pointerType === 'mouse' && e.button === 0) desde = { x: e.clientX, s: tira.scrollLeft }; });
-  addEventListener('pointermove', e => { if (!desde) return; const x = e.clientX - desde.x; if (Math.abs(x) > 6) { movido = true; tira.classList.add('arrastra'); } if (movido) tira.scrollLeft = desde.s - x; });
-  addEventListener('pointerup', () => { desde = null; tira.classList.remove('arrastra'); });
-  tira.addEventListener('dragstart', e => e.preventDefault());
+  // ---------- Fotos de mochilas: pasan solas con el scroll; al pulsar una se abre en grande
+  const pista = $('#pista'), tira = $('#tira'), fila = $('#tira ul'), fotos = $$('button', tira), visor = $('#visor');
   let cual = 0;
   const muestra = i => { cual = (i + fotos.length) % fotos.length; const f = $('#vfoto'); f.src = $('img', fotos[cual]).src; f.alt = fotos[cual].getAttribute('aria-label').replace('Ampliar: ', ''); $('#vcuenta').textContent = (cual + 1) + ' de ' + fotos.length; };
-  fotos.forEach((b, i) => b.addEventListener('click', () => { if (movido) return; muestra(i); visor.showModal(); document.body.style.overflow = 'hidden'; }));
+  fotos.forEach((b, i) => b.addEventListener('click', () => { muestra(i); visor.showModal(); document.body.style.overflow = 'hidden'; }));
   $('.vcierra').addEventListener('click', () => visor.close()); $('.vantes').addEventListener('click', () => muestra(cual - 1)); $('.vsigue').addEventListener('click', () => muestra(cual + 1));
   visor.addEventListener('click', e => { if (e.target === visor) visor.close(); });
-  visor.addEventListener('close', () => { document.body.style.overflow = ''; fotos[cual].focus({ preventScroll: true }); fotos[cual].scrollIntoView({ inline: 'center', block: 'nearest' }); });
+  visor.addEventListener('close', () => { document.body.style.overflow = ''; fotos[cual].focus({ preventScroll: true }); if (m.sola) ensena(cual); else fotos[cual].scrollIntoView({ inline: 'center', block: 'nearest' }); });
   visor.addEventListener('keydown', e => { if (e.key === 'ArrowRight') muestra(cual + 1); if (e.key === 'ArrowLeft') muestra(cual - 1); });
   let dedo = 0; visor.addEventListener('touchstart', e => { dedo = e.touches[0].clientX; }, { passive: true });
   visor.addEventListener('touchend', e => { const x = e.changedTouches[0].clientX - dedo; if (Math.abs(x) > 45) muestra(cual + (x < 0 ? 1 : -1)); });
 
   // ---------- Movimiento ligado al scroll: un solo bucle, y solo mientras hace falta
   const cab = $('#cab'), escala = $('#escala'), ventana = $('.ventana'), foto = $('.ventana img'), caja = $('#producto'), pieza = $('#producto img');
-  let m = {}, a = 0, d = 0, vivo = false;
+  let m = {}, a = 0, b = 0, d = 0, vivo = false;
   const mide = () => {
+    // La tira se queda fija en pantalla y la página avanza por detrás lo justo para que pasen todas
+    const sola = !movil.matches && !quieto, sobra = Math.max(0, fila.scrollWidth - document.documentElement.clientWidth);
+    tira.classList.toggle('sola', sola); if (!sola) fila.style.transform = '';
+    const ruta = sobra * .8, alta = tira.offsetHeight; pista.style.height = sola ? Math.round(alta + ruta + innerHeight * .22) + 'px' : '';
     const y = scrollY, r = escala.getBoundingClientRect(), p = caja.getBoundingClientRect();
-    m = { alto: innerHeight, e0: r.top + y, eh: r.height, p0: p.top + y, ph: p.height, chico: movil.matches };
+    m = { alto: innerHeight, e0: r.top + y, eh: r.height, p0: p.top + y, ph: p.height, chico: movil.matches, sola, sobra, ruta, t0: pista.getBoundingClientRect().top + y - (parseFloat(getComputedStyle(tira).top) || 0) };
   };
   const tope = v => Math.min(1, Math.max(0, v));
+  const ensena = i => { const f = fotos[i].parentNode; scrollTo({ top: m.t0 + innerHeight * .06 + m.ruta * tope((f.offsetLeft + f.offsetWidth / 2 - innerWidth / 2) / m.sobra), behavior: 'auto' }); };
+  tira.addEventListener('focusin', e => { const i = fotos.indexOf(e.target); if (m.sola && i >= 0 && e.target.matches(':focus-visible')) ensena(i); });
   const paso = () => {
     const y = scrollY; cab.classList.toggle('baja', y > 40);
     if (quieto) { vivo = false; return; }
-    const oa = tope((y + m.alto * .75 - m.e0) / (m.eh - m.alto * .32)), od = tope((y + m.alto - m.p0) / (m.alto + m.ph));
-    a += (oa - a) * .2; d += (od - d) * .14;
-    if (Math.abs(oa - a) < .0006) a = oa; if (Math.abs(od - d) < .0006) d = od;
+    const oa = tope((y + m.alto * .75 - m.e0) / (m.eh - m.alto * .32)), ob = m.sola ? tope((y - m.t0 - m.alto * .06) / m.ruta) : 0, od = tope((y + m.alto - m.p0) / (m.alto + m.ph));
+    a += (oa - a) * .2; b += (ob - b) * .2; d += (od - d) * .14;
+    if (Math.abs(oa - a) < .0006) a = oa; if (Math.abs(ob - b) < .0002) b = ob; if (Math.abs(od - d) < .0006) d = od;
     const q = 1 - a, v = m.chico ? 10 : 14, h = m.chico ? 5 : 22;
     ventana.style.clipPath = `inset(${(q * v).toFixed(2)}% ${(q * h).toFixed(2)}%)`;
     foto.style.transform = `scale(${(1 + q * .16).toFixed(4)})`;
     // La mochila entra ladeada desde la derecha y se endereza al llegar al centro
     const f = 1 - tope(d * 2.1), g = Math.max(0, d - .5);
     pieza.style.transform = `translate3d(${(f * f * (m.chico ? 30 : 46)).toFixed(2)}%,${(-g * 7).toFixed(2)}%,0) rotate(${(f * 15 - g * 9).toFixed(2)}deg)`;
-    if (a !== oa || d !== od) requestAnimationFrame(paso); else vivo = false;
+    if (m.sola) fila.style.transform = `translate3d(${(-m.sobra * b).toFixed(1)}px,0,0)`;
+    if (a !== oa || b !== ob || d !== od) requestAnimationFrame(paso); else vivo = false;
   };
   const mueve = () => { if (!vivo) { vivo = true; requestAnimationFrame(paso); } };
   new ResizeObserver(() => { mide(); mueve(); }).observe(document.body);
