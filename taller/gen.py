@@ -58,7 +58,7 @@ h=f'''<!doctype html>
 <section class="escala" id="escala"><div class="marco"><div class="ventana"><picture><source media="(max-width:760px)" type="image/avif" srcset="{D}operativa-v.avif"><source media="(max-width:760px)" srcset="{D}operativa-v.webp"><source type="image/avif" srcset="{D}operativa.avif">{im('operativa','Barra de Somos Barras en pleno servicio en el Spring Festival, con el público esperando y el equipo sirviendo',LZ,pic=False)}</picture></div>
 <p class="frase"><span>En un evento de 20.000 personas,</span><span>cada segundo cuenta.</span></p></div></section>
 <section class="mochilas" id="mochilas"><div class="ancho ficha"><div class="texto"><h2>{L('Somos')}{L('Mochilas')}</h2>
-<p>Mochilas dispensadoras de cerveza que descargan la barra en hora punta. El público bebe sin hacer cola ni perderse el concierto.</p><a class="boton" href="{WM}">Pedir información{FL}</a></div>
+<p>Mochilas dispensadoras de cerveza que descargan la barra en hora punta. El público bebe sin hacer cola ni perderse el concierto.</p><div class="acciones"><a class="boton" href="{WM}">Pedir información{FL}</a><a class="enlace" href="/mochilas-de-cerveza">Cómo funcionan las mochilas</a></div></div>
 <div class="producto" id="producto">{im('producto','Mochila dispensadora de cerveza rosa con el lema La barra está lejos, yo no',LZ,'(max-width:760px) 64vw, 40vw',560)}</div></div>
 <div class="tira" id="tira"><ul aria-label="Fotos de las mochilas en festivales">{tira}</ul></div>
 <dl class="ancho datos"><div><dt>Llegan donde no llega la barra</dt><dd>Nuestro propio equipo sirve dentro de la pista, entre el público.</dd></div><div><dt>11&nbsp;litros, servidos a 4 o 5&nbsp;°C</dt><dd>Cada mochila lleva su tanqueta fría y sus vasos.</dd></div><div><dt>Recarga en uno o dos minutos</dt><dd>El equipo de base se coordina con tu responsable de hostelería.</dd></div></dl></section>
@@ -130,6 +130,30 @@ legal('politica-de-cookies.html','Política de cookies','Esta web no usa cookies
 <h2>Cuando sales de esta web</h2><p>Si pulsas un botón de WhatsApp o envías el formulario de empleo, que pasa por FormSubmit, entras un momento en servicios de otras empresas que pueden usar sus propias cookies.</p>
 <h2>Si algo cambia</h2><p>Si más adelante añadimos cookies que necesiten tu permiso, te lo pediremos antes y actualizaremos esta página. Para cualquier duda, escríbenos a {M}.</p>''')
 
+# Página de mochilas: solo datos que ya están en la portada. Sin precios ni zonas
+pasos=[('t1','50% 50%','Un compañero de base prepara la mochila de un mochilero bajo la carpa','Sale preparada','El equipo de base deja cada mochila con su tanqueta fría y sus vasos.'),
+('t9','50% 100%','Mochilero de Somos Mochilas atendiendo a un cliente entre el público de un festival, al atardecer','Sirve entre el público','Nuestro mochilero entra en la pista y tira la cerveza allí mismo. Nadie hace cola ni se pierde el concierto.'),
+('t6','50% 100%','Tanqueta de cerveza preparada para recargar una mochila','Recarga y vuelve','La recarga dura uno o dos minutos. El equipo de base se coordina con tu responsable de hostelería.')]
+dudas=[('¿El alquiler incluye personal?','Sí. Las mochilas van con nuestro propio equipo: los mochileros que sirven en la pista y el equipo de base que recarga.'),
+('¿Sustituyen a la barra?','No. La descargan en hora punta y llegan donde ella no llega. Si también necesitas la barra, <a href="/#servicios">la diseñamos y la gestionamos</a>.'),
+('¿Cuántas mochilas necesita mi evento?','Depende del aforo, del recinto y de los horarios. Cuéntanos cómo es tu evento y te hacemos una propuesta.'),
+('¿Cómo pido presupuesto?',f'Escríbenos por <a href="{WM}">WhatsApp</a> o a <a href="mailto:hola@somosbarras.com">hola@somosbarras.com</a> con la fecha, el recinto y el aforo.')]
+contacto=h[h.index('<section class="contacto"'):h.index('</main>')].replace(W,WM)
+pagina('mochilas-de-cerveza.html','Alquiler de mochilas de cerveza para festivales','Alquiler de mochilas de cerveza con personal para festivales y conciertos. 11 litros a 4 o 5 °C, servidos entre el público y sin colas. Pide presupuesto.',f'''
+<script type="application/ld+json">{{"@context":"https://schema.org","@type":"Service","name":"Alquiler de mochilas de cerveza para festivales y conciertos","serviceType":"Alquiler de mochilas dispensadoras de cerveza con personal","description":"Mochilas de 11 litros con personal que sirve cerveza fría entre el público.","url":"https://somosbarras.com/mochilas-de-cerveza","provider":{{"@type":"ProfessionalService","@id":"https://somosbarras.com/#empresa","name":"Somos Barras","url":"https://somosbarras.com/","telephone":"+34661667318"}}}}</script>
+<section class="portada pm"><div class="tomas"><picture class="toma ve"><source media="{MV}" type="image/avif" srcset="{D}h2-v.avif"><source media="{MV}" srcset="{D}h2-v.webp"><source type="image/avif" srcset="{D}h2.avif"><img src="{D}h2.webp" width="2400" height="1350" alt="Mochilero de Somos Barras entre el público con el lema La barra está lejos, yo no" fetchpriority="high" decoding="async"></picture></div>
+<div class="ancho mensaje"><h1>{L('Mochilas')}{L('de cerveza para')}{L('festivales')}</h1>
+<p>Alquílalas con nuestro equipo para tu festival o concierto. Descargan la barra en hora punta.</p>
+<div class="acciones"><a class="boton" href="{WM}">Pedir presupuesto{FL}</a><a class="enlace" href="#funciona">Ver cómo funcionan</a></div></div></section>
+<section class="funciona" id="funciona"><div class="ancho"><h2>De la base a la pista, y vuelta</h2>
+<ol>{''.join(f'<li>{im(f,a,LZ+f' style="object-position:{o}"','(max-width:760px) 100vw, 33vw',Image.open(D+f+'-m.webp').width)}<h3>{t}</h3><p>{d}</p></li>' for f,o,a,t,d in pasos)}</ol></div></section>
+<section class="lleva"><div class="ancho ficha"><div class="texto"><h2>Qué lleva cada mochila</h2>
+<dl><div><dt>11&nbsp;litros</dt><dd>de cerveza en su tanqueta fría, y los vasos para servirla.</dd></div><div><dt>4 o 5&nbsp;°C</dt><dd>es la temperatura a la que se sirve cada vaso.</dd></div><div><dt>Un lema</dt><dd>que se lee de lejos, para que el público sepa a quién pedir.</dd></div></dl></div>
+<div class="producto">{im('producto','Mochila dispensadora de cerveza rosa con el lema La barra está lejos, yo no',LZ,'(max-width:760px) 64vw, 40vw',560)}</div></div>
+<ul class="ancho lemas" aria-label="Mochilas en festivales">{''.join(f'<li>{im(f,a,LZ,"(max-width:760px) 72vw, 33vw",Image.open(D+f+"-m.webp").width)}</li>' for f,a in (('t3',ti[4]),('t5',ti[6]),('t7',ti[8])))}</ul></section>
+<section class="dudas"><div class="ancho"><h2>Antes de pedirlas</h2><dl>{''.join(f'<div><dt>{q}</dt><dd>{a}</dd></div>' for q,a in dudas)}</dl></div></section>
+{contacto}''')
+
 pagina('404.html','Página no encontrada','Esta página no existe.','<section class="gracias"><div class="ancho"><h1>Aquí no hay barra.</h1><p>Esta página no existe o ha cambiado de sitio.</p><a class="boton" href="/">Volver al inicio</a></div></section>')
 # Último paso: estilos dentro de la página y cada archivo con su huella, para que el navegador lo guarde un año sin quedarse antiguo
 import re,hashlib,glob,os
@@ -141,6 +165,6 @@ for f in glob.glob('*.html'):
     x=x.replace('</head><body>','</head><body><!--email_off-->').replace('</body>','<!--/email_off--></body>')
     x=re.sub(r'(?<![\w/.])/?(assets/[\w./-]+\.(?:webp|avif|png|woff2|js))',huella,x)
     open(f,'w').write(x)
-P=['','empleo','aviso-legal','politica-de-privacidad','politica-de-cookies']
+P=['','mochilas-de-cerveza','empleo','aviso-legal','politica-de-privacidad','politica-de-cookies']
 open('sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>https://somosbarras.com/{p}</loc></url>\n' for p in P)+'</urlset>\n')
 open('robots.txt','w').write('User-agent: *\nAllow: /\n\nSitemap: https://somosbarras.com/sitemap.xml\n')

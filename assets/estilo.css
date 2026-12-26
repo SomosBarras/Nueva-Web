@@ -179,4 +179,15 @@ form{padding:clamp(92px,12vh,124px) var(--margen) 72px clamp(24px,5vw,80px);disp
 @media(max-width:900px){.empleo{grid-template-columns:1fr}.foto{position:relative;height:min(74vh,150vw)}.foto img{object-position:50% 20%}form{padding:36px 20px 64px;max-width:none}.dos{grid-template-columns:1fr}form .boton{width:100%;justify-content:space-between}.opciones span{padding:12px 15px}.datos-legales div{grid-template-columns:1fr}}
 .boton[disabled]{opacity:.7;cursor:wait}
 
-.hoja picture,.producto picture,.equipo picture,.foto picture,.tira picture{display:contents}
+.hoja picture,.producto picture,.equipo picture,.foto picture,.tira picture,.funciona picture,.lemas picture{display:contents}
+
+.texto .acciones{margin-top:0}
+/* Página de mochilas de cerveza */
+.pm h1{font-size:clamp(3rem,min(7vw,14.5vh),7rem)}.pm .toma img{object-position:60% 50%}
+.funciona{background:#fff;padding:var(--hueco) 0}.funciona ol{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,2.4vw,36px);margin-top:clamp(36px,4.4vw,64px)}
+.funciona li img{width:100%;aspect-ratio:4/5;object-fit:cover}.funciona h3{font-size:clamp(1.6rem,2.4vw,2.4rem);margin-top:22px}.funciona p{margin-top:10px;max-width:26em}
+.lleva{background:#000;color:#fff;padding:var(--hueco) 0}.lleva dl{margin-top:clamp(28px,3.4vw,48px)}.lleva dl div{display:grid;grid-template-columns:minmax(0,4fr) 5fr;gap:6px 24px;align-items:center;padding:20px 0;border-top:2px solid #3a3a3a}
+.lleva dt{font-size:clamp(2.2rem,4vw,4rem);line-height:1;color:var(--rosa);white-space:nowrap}.lleva dd{margin:0}
+.lemas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:var(--hueco)}.lemas img{width:100%;aspect-ratio:3/4;object-fit:cover}
+.dudas{background:#fff;padding:var(--hueco) 0}.dudas .ancho{display:grid;grid-template-columns:5fr 7fr;gap:36px clamp(32px,5vw,80px)}.dudas dl div{padding:24px 0;border-top:2px solid #000}.dudas dl div:last-child{padding-bottom:0}.dudas dd{max-width:36em}.dudas a{text-underline-offset:4px;text-decoration-color:var(--rosa);text-decoration-thickness:2px}
+@media(max-width:760px){.pm h1{font-size:clamp(2.2rem,13.8vw,5rem)}.pm .toma img{object-position:50% 0}.funciona ol,.dudas .ancho{grid-template-columns:1fr}.funciona ol{gap:44px}.lleva .producto{order:0;margin-top:28px}.lemas{display:flex;gap:10px;width:100%;padding:0 20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:20px;scrollbar-width:none}.lemas::-webkit-scrollbar{display:none}.lemas li{flex:0 0 72vw;scroll-snap-align:start}}
