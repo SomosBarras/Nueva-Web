@@ -151,6 +151,8 @@ pagina('mochilas-de-cerveza.html','Alquiler de mochilas de cerveza para festival
 <section class="lleva"><div class="ancho ficha"><div class="texto"><h2>Qué lleva cada mochila</h2>
 <dl><div><dt>11&nbsp;litros</dt><dd>de cerveza en su tanqueta fría, y los vasos para servirla.</dd></div><div><dt>4 o 5&nbsp;°C</dt><dd>es la temperatura a la que se sirve cada vaso.</dd></div><div><dt>Un lema</dt><dd>que se lee de lejos, para que el público sepa a quién pedir.</dd></div></dl></div>
 <div class="producto">{im('producto','Mochila dispensadora de cerveza rosa con el lema La barra está lejos, yo no',LZ,'(max-width:760px) 64vw, 40vw',560)}</div></div>
+<div class="ancho ficha anuncio"><div class="producto">{im('producto2','La misma mochila rosa con otro lema: Piedra, papel o cerveza',LZ,'(max-width:760px) 64vw, 40vw',560)}</div>
+<div class="texto"><h2>Un espacio publicitario para tu evento</h2><p>El frontal de la mochila es un espacio publicitario que tu evento puede utilizar. Va a la espalda del mochilero, entre el público.</p><p>Aquí, la misma mochila con otra frase.</p></div></div>
 <ul class="ancho lemas" aria-label="Mochilas en festivales">{''.join(f'<li>{im(f,a,LZ,"(max-width:760px) 72vw, 33vw",Image.open(D+f+"-m.webp").width)}</li>' for f,a in (('t3',ti[4]),('t5',ti[6]),('t7',ti[8])))}</ul></section>
 <section class="dudas"><div class="ancho"><h2>Antes de pedirlas</h2><dl>{''.join(f'<div><dt>{q}</dt><dd>{a}</dd></div>' for q,a in dudas)}</dl></div></section>
 {contacto}''')
