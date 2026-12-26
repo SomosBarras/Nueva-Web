@@ -27,11 +27,11 @@ background:var(--llenado) 0 92px/140px 140px repeat-x var(--rosa);transition:bac
 .cab>*{transition:transform .35s var(--curva)}.cab.baja>*{transform:translateY(-10px)}
 .cab nav{display:flex;gap:clamp(6px,.8vw,12px);align-items:center}.cab .der{justify-content:flex-end}
 /* Menú: cada enlace es un vaso vacío. Se llena al señalarlo, y el de la sección donde estás se queda lleno */
-.cab nav a:not(.boton){position:relative;isolation:isolate;text-decoration:none;font-weight:620;font-size:1rem;line-height:1.2;padding:12px clamp(12px,1.25vw,19px);transition:color .2s .06s}
+.cab nav a:not(.boton){position:relative;isolation:isolate;text-decoration:none;font-weight:800;font-size:1rem;line-height:1.2;padding:12px clamp(12px,1.25vw,19px);transition:color .2s .06s}
 .cab nav a:not(.boton)::before{content:"";position:absolute;inset:0;z-index:-1;border:2px solid rgba(255,255,255,.62);border-top:0;border-radius:0 0 9px 9px;transform:perspective(120px) rotateX(-10deg);
 background:var(--llenado) 0 60px/140px 140px repeat-x;background-origin:border-box;transition:background-position .7s cubic-bezier(.25,.8,.25,1),border-color .2s}
 .cab nav a.aqui:not(.boton){color:#000}.cab nav a.aqui:not(.boton)::before{background-image:linear-gradient(var(--rosa),var(--rosa));background-position:0 0;border-color:var(--rosa)}
-.cab nav a:not(.boton):active::before{background-position:70px -6px}
+.cab .boton{font-weight:800}.cab nav a:not(.boton):active::before{background-position:70px -6px}
 @media(hover:hover){.cab nav a:not(.boton):hover{color:#000}.cab nav a:not(.boton):hover::before{background-image:var(--llenado);background-position:140px -6px;border-color:#fff}}
 .logo img{width:clamp(200px,20vw,300px);transition:transform .35s var(--curva)}.cab.baja .logo img{transform:scale(.78)}
 .abre,.menu[hidden]{display:none}
